@@ -12,7 +12,7 @@ from agents.inventory_agent import InventoryAgent
 from agents.parity_agent import ParityAgent
 from agents.rule_extraction_agent import RuleExtractionAgent
 from core.db_extractor import extract_database_objects_from_text
-from core.parser import CobolParser
+from core.parser import CobolParser, JavaScriptParser
 
 
 def test_db_extractor_parses_create_or_replace_procedure():
@@ -214,3 +214,89 @@ def test_design_build_coverage_and_parity_flow(tmp_path):
     )
     assert p_fail.ok is False
     assert p_fail.records[0]["status"] == "failed"
+
+
+def test_javascript_parser_multiline_routes_and_react_components(tmp_path):
+    route_src = (
+        "const express = require('express');\n"
+        "const router = express.Router();\n"
+        "router.get(\n"
+        '  "order/all/:userId",\n'
+        "  isSignedIn,\n"
+        "  getAllOrders\n"
+        ");\n"
+    )
+    parser = JavaScriptParser()
+    route_tree = parser.parse_text(route_src, "routes/order.js")
+    assert any(o["type"] == "route" and o["name"] == "GET order/all/:userId" for o in route_tree["objects"])
+    route_rules = parser.extract_rules(route_tree)
+    assert any(r["provenance"]["object_name"] == "GET order/all/:userId" and r["provenance"]["line_start"] == 3 for r in route_rules)
+
+    comp_src = (
+        "import React from 'react';\n"
+        "const OrdersPage = () => {\n"
+        "  return <div>Orders</div>;\n"
+        "};\n"
+        "export default OrdersPage;\n"
+    )
+    comp_tree = parser.parse_text(comp_src, "src/admin/Orders.js")
+    assert any(o["type"] == "component" and o["name"] == "OrdersPage" and o["line_start"] == 2 for o in comp_tree["objects"])
+
+    # Doc files must not generate false-positive legacy_intent questions
+    readme = tmp_path / "README.md"
+    readme.write_text("productId : xxx,\n", encoding="utf-8")
+    agent = RuleExtractionAgent(config_path="project.config.mern.json")
+    extracted = agent._extract_rules_from_text(
+        readme.read_text(encoding="utf-8"),
+        {"path": str(readme), "type": "code", "encoding": "utf-8"},
+    )
+    assert extracted["rules"] == []
+    assert extracted["questions"] == []
+
+
+def test_six_stage_hitl_lifecycle_gates_build_until_approved(tmp_path):
+    from agents.approval_agent import ApprovalAgent
+    from agents.documentation_agent import DocumentationAgent
+    from agents.planning_agent import PlanningAgent
+
+    out_dir = tmp_path / "outputs"
+    (out_dir / "inventory").mkdir(parents=True)
+    (out_dir / "rules").mkdir(parents=True)
+    (out_dir / "designs").mkdir(parents=True)
+
+    (out_dir / "inventory" / "inventory.json").write_text(
+        json.dumps({"legacy_language": "MERN", "database": "MongoDB", "artefacts": [{"path": "routes/order.js", "type": "code", "objects": [{"name": "GET /orders", "type": "route", "line_start": 1}]}]}),
+        encoding="utf-8",
+    )
+    (out_dir / "rules" / "rules.json").write_text(
+        json.dumps({"rules": [{"id": "RULE-1", "type": "process", "raw_snippet": "router.get('/orders')", "provenance": {"source_path": "routes/order.js", "line_start": 1}}]}),
+        encoding="utf-8",
+    )
+    (out_dir / "designs" / "design_all.json").write_text(
+        json.dumps({"rule_mappings": [{"rule_id": "RULE-1", "rule_type": "process", "modern_layer": "NestJS", "modern_equivalent": "OrdersController", "status": "mapped"}]}),
+        encoding="utf-8",
+    )
+
+    cfg = "project.config.mern.json"
+    doc_agent = DocumentationAgent(config_path=cfg)
+    doc_agent.outputs_root = out_dir
+    d_res = doc_agent.run()
+    assert d_res.ok is True
+    assert (out_dir / "docs" / "LEGACY_ARCHITECTURE.md").exists()
+    assert (out_dir / "docs" / "LEGACY_FUNCTIONALITIES.md").exists()
+
+    plan_agent = PlanningAgent(config_path=cfg)
+    plan_agent.outputs_root = out_dir
+    p_res = plan_agent.run()
+    assert p_res.ok is True
+    assert (out_dir / "plan" / "MODERNIZATION_PLAN.md").exists()
+    assert (out_dir / "plan" / "client_approval.json").exists()
+
+    approval_agent = ApprovalAgent(config_path=cfg)
+    approval_agent.outputs_root = out_dir
+    blocked = approval_agent.run()
+    assert blocked.ok is False
+
+    approved = approval_agent.run(approve=True, by="Client", notes="Looks good")
+    assert approved.ok is True
+    assert approved.records[0]["status"] == "approved"

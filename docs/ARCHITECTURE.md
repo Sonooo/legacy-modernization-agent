@@ -1,26 +1,23 @@
 # Architecture Document
 
-## 1. Agent Pipeline Architecture
+## 1. 6-Stage HITL Modernization Lifecycle
 
 ```
-┌─────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│   Legacy    │────▶│ Inventory Agent  │────▶│  Rule Extraction│
-│    Source   │     │  (discover all)  │     │   (extract rules│
-│   + DB      │     │                  │     │   + questions)  │
-└─────────────┘     └──────────────────┘     └─────────────────┘
-                                                    │
-                                                    ▼
-┌─────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│ Parity Agent│◀────│   Build Agent    │◀────│   Design Agent  │
-│ (old vs new)│     │ (generate code)  │     │ (map to modern) │
-└─────────────┘     └──────────────────┘     └─────────────────┘
-                                                    │
-                                                    ▼
-                                     ┌──────────────────────┐
-                                     │   Coverage Agent     │
-                                     │  (no-logic-left-     │
-                                     │   behind gate)       │
-                                     └──────────────────────┘
+1. Parse & Extract Logic  ──▶  InventoryAgent + RuleExtractionAgent
+2. Document Legacy App    ──▶  DocumentationAgent (LEGACY_ARCHITECTURE.md, LEGACY_FUNCTIONALITIES.md)
+3. Plan Modern Arch       ──▶  DesignAgent (target-stack rule mappings)
+4. Create Plan Document   ──▶  PlanningAgent (MODERNIZATION_PLAN.md: architecture, design, epics, stories)
+5. Client HITL Approval   ──▶  ApprovalAgent (blocks Stage 6 until approved)
+6. Modernized Development ──▶  BuildAgent + CoverageAgent + ParityAgent
+```
+
+All generated application code is isolated inside `modernized/<project_name>/` with separate `backend/` and `frontend/` directories.
+
+Run the full gated lifecycle with:
+
+```bash
+python scripts/run_lifecycle.py --config project.config.mern.json
+python scripts/run_lifecycle.py --config project.config.mern.json --approve --by "<client-name>"
 ```
 
 ## 2. Core Components
@@ -28,11 +25,14 @@
 | Component | Responsibility |
 |---|---|
 | `InventoryAgent` | Discovers legacy files, DB objects, jobs, interfaces |
-| `RuleExtractionAgent` | Extracts business rules with provenance |
+| `RuleExtractionAgent` | Extracts business rules with deterministic IDs & provenance |
+| `DocumentationAgent` | Generates legacy architecture & functionality docs (Stage 2) |
+| `DesignAgent` | Maps legacy rules to modern stack equivalents (Stage 3) |
+| `PlanningAgent` | Emits architecture, design, epics, and stories plan (Stage 4) |
+| `ApprovalAgent` | Human-in-the-middle client sign-off gate (Stage 5) |
+| `BuildAgent` | Generates modern code under `modernized/<project_name>/` (Stage 6) |
 | `CoverageAgent` | Validates no logic is left behind; blocks release |
-| `DesignAgent` | Maps legacy rules to modern stack equivalents |
-| `BuildAgent` | Generates modern code per AI tool |
-| `ParityAgent` | Compares legacy vs modern behaviour |
+| `ParityAgent` | Compares legacy vs modern behaviour against shared fixtures |
 
 ## 3. Data Flow
 

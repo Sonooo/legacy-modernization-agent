@@ -21,6 +21,14 @@ class BuildAgent(BaseAgent):
     def run(self, **kwargs) -> AgentResult:
         design_path = Path(kwargs.get("design", self.outputs_root / "designs" / "design_all.json"))
         ai_tool = kwargs.get("ai_tool", "claude_code")
+        require_approval = kwargs.get("require_approval", False)
+
+        if require_approval:
+            from .approval_agent import ApprovalAgent
+
+            approval = ApprovalAgent(config_path=str(self.config_path)).run()
+            if not approval.ok:
+                raise PermissionError(approval.errors[0])
 
         if not design_path.exists():
             raise FileNotFoundError(f"Design not found: {design_path}")

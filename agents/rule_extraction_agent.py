@@ -130,25 +130,27 @@ class RuleExtractionAgent(BaseAgent):
         else:
             rules.extend(self._extract_generic_code_rules(lines, artefact))
 
-        # Unclear legacy intent markers (applies across all languages)
-        for idx, line in enumerate(lines, start=1):
-            upper = line.upper().strip()
-            if re.search(r"\b(?:TODO|FIXME|HACK|XXX|TEMP|REVIEW)\b", upper):
-                related = [
-                    r["id"]
-                    for r in rules
-                    if r.get("provenance", {}).get("line_start") == idx
-                ][-3:]
-                questions.append(
-                    self._make_question(
-                        topic="legacy_intent",
-                        question=f"What is the intended business behaviour of line {idx} in {path}?",
-                        context=line.strip(),
-                        related_rules=related,
-                        artefact=artefact,
-                        line=idx,
+        # Unclear legacy intent markers (skip documentation/asset files)
+        _doc_suffixes = {".md", ".txt", ".rst", ".json", ".html", ".css"}
+        if Path(path).suffix.lower() not in _doc_suffixes:
+            for idx, line in enumerate(lines, start=1):
+                upper = line.upper().strip()
+                if re.search(r"\b(?:TODO|FIXME|HACK|XXX|TEMP|REVIEW)\b", upper):
+                    related = [
+                        r["id"]
+                        for r in rules
+                        if r.get("provenance", {}).get("line_start") == idx
+                    ][-3:]
+                    questions.append(
+                        self._make_question(
+                            topic="legacy_intent",
+                            question=f"What is the intended business behaviour of line {idx} in {path}?",
+                            context=line.strip(),
+                            related_rules=related,
+                            artefact=artefact,
+                            line=idx,
+                        )
                     )
-                )
 
         return {"rules": rules, "questions": questions}
 

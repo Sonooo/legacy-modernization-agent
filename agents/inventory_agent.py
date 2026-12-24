@@ -19,8 +19,9 @@ from core.parser import get_parser
 
 from .base import AgentResult, BaseAgent, Provenance
 
-_IGNORED_FILENAMES = {"__init__.py", ".DS_Store", "Thumbs.db"}
-_IGNORED_SUFFIXES = {".pyc", ".pyo"}
+_IGNORED_FILENAMES = {"__init__.py", ".DS_Store", "Thumbs.db", "package-lock.json", ".gitignore"}
+_IGNORED_SUFFIXES = {".pyc", ".pyo", ".png", ".ico", ".jpg", ".jpeg", ".svg", ".woff", ".woff2", ".map", ".txt"}
+_IGNORED_DIRS = {"__pycache__", ".git", "node_modules", "build", ".vscode"}
 _DB_SUFFIXES = {".sql", ".ddl", ".pls", ".plb", ".pck", ".prc", ".fnc", ".trg"}
 
 
@@ -152,7 +153,7 @@ class InventoryAgent(BaseAgent):
             return True
         if path.suffix.lower() in _IGNORED_SUFFIXES:
             return True
-        if "__pycache__" in path.parts:
+        if any(part in _IGNORED_DIRS for part in path.parts):
             return True
         return False
 

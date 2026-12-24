@@ -1,0 +1,53 @@
+{
+  "project": {
+    "name": "mern-ecommerce-modernization",
+    "version": "1.0.0",
+    "description": "Modernizing legacy MERN Ecommerce app (Express + Mongoose + React 17) into Next.js + NestJS + PostgreSQL"
+  },
+  "legacy": {
+    "language": "MERN",
+    "framework": "Express 4 + React 17",
+    "database": "MongoDB Atlas (Mongoose 5)",
+    "source_paths": [
+      "./legacy-source/backend",
+      "./legacy-source/frontend/src"
+    ],
+    "db_script_paths": [],
+    "sensitive_data_paths": [
+      "./legacy-source/frontend/.env",
+      "./legacy-source/backend/.env"
+    ],
+    "encoding": "utf-8"
+  },
+  "target": {
+    "frontend": "Next.js 14 (App Router)",
+    "backend": "NestJS (Node 20+)",
+    "database": "MongoDB Atlas (Mongoose 8)",
+    "auth": "JWT (bcrypt)",
+    "messaging": "Nodemailer (SMTP)",
+    "deployment": "Docker + Kubernetes"
+  },
+  "ai_tools": {
+    "claude_code": true,
+    "github_copilot": true,
+    "cursor": true,
+    "opencode": true,
+    "antigravity": true
+  },
+  "coverage": {
+    "require_source_citation": true,
+    "require_branch_accounting": true,
+    "require_business_signoff": true,
+    "require_parity_tests": true,
+    "fail_on_open_questions": true
+  },
+  "output": {
+    "outputs_dir": "./outputs/mern",
+    "modernized_dir": "./modernized/mern-ecommerce",
+    "inventory_dir": "./outputs/mern/inventory",
+    "rules_dir": "./outputs/mern/rules",
+    "designs_dir": "./outputs/mern/designs",
+    "code_dir": "./outputs/mern/code",
+    "reports_dir": "./outputs/mern/reports"
+  }
+}
