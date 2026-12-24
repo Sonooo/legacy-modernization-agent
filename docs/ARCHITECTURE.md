@@ -13,6 +13,8 @@
 
 All generated application code is isolated inside `modernized/<project_name>/` with separate `backend/` and `frontend/` directories.
 
+**Core Modernization Principle:** Business logic must remain **100% unchanged**, while **UI, UX, performance, and security** must be upgraded beyond the legacy application.
+
 Run the full gated lifecycle with:
 
 ```bash
