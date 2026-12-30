@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 DB_OBJECT_PATTERN = re.compile(
-    r"^\s*(?:CREATE\s+(?:OR\s+REPLACE\s+)?|REPLACE\s+)"
+    r"^[ \t]*(?:CREATE\s+(?:OR\s+REPLACE\s+)?|REPLACE\s+)"
     r"(PROCEDURE|FUNCTION|PACKAGE(?:\s+BODY)?|TRIGGER)\s+"
     r"(?:[\w\"]+\.)?(\"?\w+\"?)",
     re.IGNORECASE | re.MULTILINE,

@@ -19,8 +19,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run old vs new parity tests")
     parser.add_argument("--old", required=True, help="Legacy system path or entrypoint")
     parser.add_argument("--new", required=True, help="Modern system path or entrypoint")
-    parser.add_argument("--fixtures", default="./tests/fixtures", help="Shared test fixtures")
-    parser.add_argument("--report", default="./outputs/reports/parity.json")
+    parser.add_argument("--fixtures", default=None, help="Shared test fixtures")
+    parser.add_argument("--report", default=None)
     parser.add_argument("--config", default="project.config.json")
     args = parser.parse_args()
 
@@ -28,8 +28,8 @@ def main() -> int:
     result = agent.run(
         old=args.old,
         new=args.new,
-        fixtures=args.fixtures,
-        report=args.report,
+        fixtures=args.fixtures or agent.config.get("parity", {}).get("fixtures", "./tests/fixtures"),
+        report=args.report or agent.outputs_root / "reports/parity.json",
     )
 
     report = result.records[0] if result.records else {}

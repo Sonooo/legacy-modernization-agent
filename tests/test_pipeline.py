@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+
+import pytest
 from pathlib import Path
 
 from agents.build_agent import BuildAgent
 from agents.coverage_agent import CoverageAgent
 from agents.design_agent import DesignAgent
 from agents.inventory_agent import InventoryAgent
-from agents.parity_agent import ParityAgent
 from agents.rule_extraction_agent import RuleExtractionAgent
 from core.db_extractor import extract_database_objects_from_text
 from core.parser import CobolParser, JavaScriptParser
@@ -117,8 +118,7 @@ def test_rule_extraction_db_line_numbers_and_deterministic_ids(tmp_path):
     assert db_decisions[0]["provenance"]["line_start"] == 3
 
 
-def test_design_build_coverage_and_parity_flow(tmp_path):
-    # Minimal inventory -> rules -> design -> build -> coverage -> parity
+def test_design_does_not_bypass_approval_or_parity(tmp_path):
     out_dir = tmp_path / "outputs"
     rules_dir = out_dir / "rules"
     rules_dir.mkdir(parents=True)
@@ -156,12 +156,11 @@ def test_design_build_coverage_and_parity_flow(tmp_path):
     assert d_res.ok is True
     assert "FastAPI" in d_res.records[0]["modern_layer"]
 
-    # Build creates rule file + barrel index.ts
+    # Direct builds cannot skip client approval.
     build_agent = BuildAgent(config_path="project.config.json")
     build_agent.outputs_root = out_dir
-    b_res = build_agent.run(design=d_res.outputs[0], ai_tool="claude_code")
-    assert b_res.ok is True
-    assert any(p.endswith("index.ts") for p in b_res.outputs)
+    with pytest.raises(PermissionError):
+        build_agent.run(design=d_res.outputs[0], require_approval=False)
 
     # Coverage detects missing parity test for migrated rule
     cov_agent = CoverageAgent(config_path="project.config.json")
@@ -176,44 +175,21 @@ def test_design_build_coverage_and_parity_flow(tmp_path):
     assert c_fail.ok is False
     checks = {c["id"]: c for c in c_fail.metadata["report"]["checks"]}
     assert checks["COV-004"]["passed"] is False
-    assert checks["COV-005"]["passed"] is True
+    assert checks["COV-005"]["passed"] is False  # generic mappings lack branches
 
-    # Adding a test file referencing the rule ID passes COV-004
+    # A comment cannot establish behavioral parity.
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir()
     (tests_dir / "test_orders.py").write_text("# covers RULE-abc12345\n", encoding="utf-8")
-    c_pass = cov_agent.run(
+    after_comment = cov_agent.run(
         rules=str(rules_path),
         questions=str(questions_path),
         design=d_res.outputs[0],
         module="order-validation",
         tests_dir=str(tests_dir),
     )
-    assert c_pass.ok is True
-
-    # Parity detects mismatch and passes on matching baseline
-    fixtures = tmp_path / "fixtures"
-    fixtures.mkdir()
-    (fixtures / "pass.json").write_text(
-        json.dumps([{"id": "S1", "expected_output": 1, "actual_output": 1}]),
-        encoding="utf-8",
-    )
-    parity_agent = ParityAgent(config_path="project.config.json")
-    p_res = parity_agent.run(
-        old="old", new="new", fixtures=str(fixtures), report=str(out_dir / "parity.json")
-    )
-    assert p_res.ok is True
-    assert p_res.records[0]["status"] == "passed"
-
-    (fixtures / "fail.json").write_text(
-        json.dumps([{"id": "S2", "expected_output": 1, "actual_output": 2}]),
-        encoding="utf-8",
-    )
-    p_fail = parity_agent.run(
-        old="old", new="new", fixtures=str(fixtures), report=str(out_dir / "parity_fail.json")
-    )
-    assert p_fail.ok is False
-    assert p_fail.records[0]["status"] == "failed"
+    assert not after_comment.ok
+    assert not next(c for c in after_comment.metadata["report"]["checks"] if c["id"] == "COV-004")["passed"]
 
 
 def test_javascript_parser_multiline_routes_and_react_components(tmp_path):
@@ -292,6 +268,7 @@ def test_six_stage_hitl_lifecycle_gates_build_until_approved(tmp_path):
     assert (out_dir / "plan" / "MODERNIZATION_PLAN.md").exists()
     assert (out_dir / "plan" / "client_approval.json").exists()
 
+    (out_dir / "rules/business_questions.json").write_text('{"questions":[]}')
     approval_agent = ApprovalAgent(config_path=cfg)
     approval_agent.outputs_root = out_dir
     blocked = approval_agent.run()

@@ -18,8 +18,8 @@ from agents.coverage_agent import CoverageAgent  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run coverage gate")
-    parser.add_argument("--rules", default="./outputs/rules/rules.json", help="Path to rules.json")
-    parser.add_argument("--questions", default="./outputs/rules/business_questions.json")
+    parser.add_argument("--rules", default=None, help="Path to rules.json")
+    parser.add_argument("--questions", default=None)
     parser.add_argument("--module", default=None, help="Module name for report")
     parser.add_argument("--fail-on-gap", action="store_true", help="Exit non-zero if gate fails")
     parser.add_argument("--config", default="project.config.json")
@@ -27,8 +27,8 @@ def main() -> int:
 
     agent = CoverageAgent(config_path=args.config)
     result = agent.run(
-        rules=args.rules,
-        questions=args.questions,
+        rules=args.rules or agent.outputs_root / "rules/rules.json",
+        questions=args.questions or agent.outputs_root / "rules/business_questions.json",
         module=args.module,
         fail_on_gap=args.fail_on_gap,
     )
@@ -42,9 +42,7 @@ def main() -> int:
         for c in report["checks"]:
             print(f"  [{'PASS' if c['passed'] else 'FAIL'}] {c['id']} - {c['name']}")
 
-    if args.fail_on_gap:
-        return 0 if result.ok else 1
-    return 0
+    return 0 if result.ok else 1
 
 
 if __name__ == "__main__":

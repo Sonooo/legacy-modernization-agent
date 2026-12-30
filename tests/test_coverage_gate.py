@@ -30,6 +30,7 @@ def test_gate_fails_when_rule_missing_provenance(tmp_path):
     )
 
     agent = CoverageAgent(config_path="project.config.json")
+    agent.outputs_root = tmp_path
     result = agent.run(rules=str(rules_path), module="test", fail_on_gap=False)
 
     assert result.ok is False
@@ -38,7 +39,7 @@ def test_gate_fails_when_rule_missing_provenance(tmp_path):
     assert any(c["id"] == "COV-001" and not c["passed"] for c in report["checks"])
 
 
-def test_gate_passes_when_all_rules_have_provenance_and_coverage(tmp_path):
+def test_gate_blocks_unmatched_module_even_with_covered_rules(tmp_path):
     rules_path = tmp_path / "rules.json"
     rules_path.write_text(
         json.dumps(
@@ -64,6 +65,7 @@ def test_gate_passes_when_all_rules_have_provenance_and_coverage(tmp_path):
     )
 
     agent = CoverageAgent(config_path="project.config.json")
+    agent.outputs_root = tmp_path
     result = agent.run(
         rules=str(rules_path),
         questions=str(tmp_path / "business_questions.json"),
@@ -71,6 +73,7 @@ def test_gate_passes_when_all_rules_have_provenance_and_coverage(tmp_path):
         fail_on_gap=True,
     )
 
-    assert result.ok is True
+    assert not result.ok
     report = result.metadata["report"]
-    assert report["decision"] == "RELEASE"
+    assert report["decision"] == "BLOCK"
+    assert report["total_rules"] == 0

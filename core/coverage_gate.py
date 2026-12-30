@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .structured_rules import branch_gaps
+
 
 def evaluate_coverage_gate(
     rules: list[dict[str, Any]],
@@ -25,30 +27,19 @@ def evaluate_coverage_gate(
     ]
     open_questions = [q["id"] for q in questions if q.get("status") == "open"]
 
-    mapped_ids: set[str] = set()
-    if design_data:
-        for mapping in design_data.get("rule_mappings", []):
-            if mapping.get("modern_equivalent"):
-                mapped_ids.add(mapping["rule_id"])
-
-    branch_gaps = [
-        r["id"]
-        for r in rules
-        if r.get("type") in ("decision", "db_decision")
-        and r.get("coverage_status") != "deprecated"
-        and not r.get("modern_equivalent")
-        and r["id"] not in mapped_ids
-    ]
+    gaps = branch_gaps(rules, design_data)
 
     checks = [
+        {"id": "COV-006", "passed": bool(rules), "details": [] if rules else ["Empty rule set"]},
         {"id": "COV-001", "passed": (not require_citation) or not missing_provenance, "details": missing_provenance},
         {"id": "COV-002", "passed": not not_covered, "details": not_covered},
         {"id": "COV-003", "passed": (not require_signoff) or not open_questions, "details": open_questions},
-        {"id": "COV-005", "passed": (not require_branch) or not branch_gaps, "details": branch_gaps},
+        {"id": "COV-005", "passed": (not require_branch) or not gaps, "details": gaps},
     ]
     passed = all(c["passed"] for c in checks)
     return {
-        "gate_passed": passed,
-        "decision": "RELEASE" if passed else "BLOCK",
+        "gate_passed": False,
+        "preflight_passed": passed,
+        "decision": "READY_FOR_VALIDATION" if passed else "BLOCK",
         "checks": checks,
     }

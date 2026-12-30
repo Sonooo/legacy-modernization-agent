@@ -107,12 +107,16 @@ class PlanningAgent(BaseAgent):
             ],
             "target_architecture": target,
             "total_rules": len(rules),
+            "workflows": rules_data.get("analysis", {}).get("workflows", []),
             "design_mappings_count": len(design_data.get("rule_mappings", [])),
             "open_questions": [q["id"] for q in questions if q.get("status") == "open"],
             "epics": epics,
             "requires_client_approval": True,
         }
 
+        if "application" in design_data:
+            app = design_data["application"]
+            plan["application"] = {k: app[k] for k in ("mode", "root", "resources", "capabilities")}
         plan_dir = self.outputs_root / "plan"
         plan_dir.mkdir(parents=True, exist_ok=True)
         plan_json_path = plan_dir / "MODERNIZATION_PLAN.json"
@@ -209,6 +213,22 @@ class PlanningAgent(BaseAgent):
                 lines.append(f"- **{story['id']}** — {story['title']}")
                 for ac in story["acceptance_criteria"]:
                     lines.append(f"  - [ ] {ac}")
+            lines.append("")
+
+        if "application" in plan:
+            app = plan["application"]
+            lines.extend(["### Application scope", "", f"Mode — {app['mode']}", f"Directory — {app['root']}"])
+            for resource in app["resources"]:
+                lines.append(f"- {resource['path']} — {', '.join(resource['fields'])}")
+            for capability in app["capabilities"]:
+                lines.append(f"- {capability['name']} — {capability['status']}")
+            lines.append("")
+        if plan.get("workflows"):
+            lines.extend(["### Express request workflows", ""])
+            for flow in plan["workflows"]:
+                trigger = flow["trigger"]
+                steps = " → ".join(step["name"] for step in flow["steps"])
+                lines.append(f"- {trigger['method']} {trigger['path']} — {steps}")
             lines.append("")
 
         if questions:

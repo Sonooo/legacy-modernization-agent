@@ -2,7 +2,7 @@
   "project": {
     "name": "mern-ecommerce-modernization",
     "version": "1.0.0",
-    "description": "Modernizing legacy MERN Ecommerce app (Express + Mongoose + React 17) into Next.js + NestJS + PostgreSQL"
+    "description": "Modernizing legacy MERN Ecommerce app (Express + Mongoose + React 17) into Next.js + NestJS + MongoDB"
   },
   "legacy": {
     "language": "MERN",
@@ -26,6 +26,9 @@
     "auth": "JWT (bcrypt)",
     "messaging": "Nodemailer (SMTP)",
     "deployment": "Docker + Kubernetes"
+  },
+  "application": {
+    "mode": "adopt"
   },
   "ai_tools": {
     "claude_code": true,

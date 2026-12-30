@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from core.db_extractor import extract_database_objects_from_text
-from core.parser import get_parser
+from core.parser import JavaScriptParser, get_parser
 
 from .base import AgentResult, BaseAgent, Provenance
 
@@ -38,6 +38,7 @@ class InventoryAgent(BaseAgent):
         encoding = legacy_config.get("encoding", "utf-8")
         language = legacy_config.get("language")
 
+        self._js_sources = {}
         artefacts: list[dict[str, Any]] = []
         errors: list[str] = []
         seen_paths: set[Path] = set()
@@ -92,9 +93,18 @@ class InventoryAgent(BaseAgent):
                 except Exception as exc:  # pragma: no cover - defensive
                     errors.append(f"Failed to inventory {file_path}: {exc}")
 
+        if self._js_sources:
+            trees = JavaScriptParser().parse_many(self._js_sources)
+            for item in artefacts:
+                tree = trees.get(item["path"])
+                if tree:
+                    item["objects"] = self._code_objects(tree, item["path"])
+                    item["classification"] = tree["classification"]
         output_dir = self.outputs_root / "inventory"
         output_dir.mkdir(parents=True, exist_ok=True)
 
+        if not artefacts:
+            errors.append("No legacy artifacts found")
         inventory = {
             "generated_at": self._now_iso(),
             "legacy_language": language,
@@ -220,24 +230,31 @@ class InventoryAgent(BaseAgent):
             ]
 
         parser = get_parser(language)
+        if isinstance(parser, JavaScriptParser) and hasattr(self, "_js_sources"):
+            self._js_sources[posix_path] = text
+            return []
         if hasattr(parser, "parse_text"):
-            tree = parser.parse_text(text, posix_path)
-            return [
-                {
-                    "name": obj["name"],
-                    "type": obj["type"],
-                    "line_start": obj["line_start"],
-                    "provenance": Provenance(
-                        source_type="code",
-                        source_path=posix_path,
-                        line_start=obj["line_start"],
-                        object_name=obj["name"],
-                        object_type=obj["type"],
-                    ).__dict__,
-                }
-                for obj in tree.get("objects", [])
-            ]
+            return self._code_objects(parser.parse_text(text, posix_path), posix_path)
         return []
+
+    @staticmethod
+    def _code_objects(tree, posix_path):
+        return [
+            {
+                "name": obj["name"],
+                "type": obj["type"],
+                "line_start": obj["line_start"],
+                "provenance": Provenance(
+                    source_type="code",
+                    source_path=posix_path,
+                    line_start=obj["line_start"],
+                    line_end=obj.get("line_end"),
+                    object_name=obj["name"],
+                    object_type=obj["type"],
+                ).__dict__,
+            }
+            for obj in tree.get("objects", [])
+        ]
 
 
 if __name__ == "__main__":
@@ -261,3 +278,4 @@ if __name__ == "__main__":
     print(f"Inventory agent: {'OK' if result.ok else 'FAILED'}")
     print(f"Errors: {result.errors}")
     print(f"Outputs: {result.outputs}")
+    raise SystemExit(0 if result.ok else 1)

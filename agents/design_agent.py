@@ -10,6 +10,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from core.application import specification
+from core.generation import backend_language
+from core.structured_rules import implementation, logic
+
 from .base import AgentResult, BaseAgent
 
 
@@ -39,9 +43,24 @@ class DesignAgent(BaseAgent):
             "generated_at": self._now_iso(),
             "module": module,
             "target_stack": target_stack,
+            "language": backend_language(target_stack),
             "source_rules": len(rules),
+            "workflows": rules_data.get("analysis", {}).get("workflows", []),
             "rule_mappings": mappings,
         }
+
+        if self.config.get("application"):
+            app = specification(self.config, rules, design["workflows"])
+            design["application"] = app
+            links = {}
+            for item in app["capabilities"]:
+                for rid in item["rule_ids"]:
+                    links.setdefault(rid, []).append(item["name"])
+            for resource in app["resources"]:
+                if resource["schema_rule"]:
+                    links.setdefault(resource["schema_rule"], []).append(resource["path"])
+            for m in mappings:
+                m["implementation"] = {"capabilities": links.get(m["rule_id"], [])}
 
         output_dir = self.outputs_root / "designs"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -55,7 +74,17 @@ class DesignAgent(BaseAgent):
         lines.append("")
         lines.append("## Rule -> Modern mapping")
         for m in mappings:
-            lines.append(f"- {m['rule_id']} ({m['rule_type']}) -> {m['modern_layer']}: {m['modern_equivalent']}")
+            target = m["implementation"]
+            location = (", ".join(target["capabilities"]) or "Unmapped") if "capabilities" in target else (
+                f"{target['file']}#{target['symbol']}")
+            lines.append(f"- {m['rule_id']} ({m['rule_type']}) -> {location}")
+            details = m["logic"]
+            if "target" in details:
+                lines.append(f"  - {details['target']} = {details['expression']}")
+            for branch in details.get("branches", []):
+                outcome = branch.get("outcome") or ", ".join(branch["action_ids"])
+                lines.append(f"  - {branch['id']} {branch['condition'] or 'else'} -> {outcome}")
+            lines.append(f"  - {m['modern_layer']}: {m['modern_equivalent']}")
         (output_dir / f"design_{module or 'all'}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
         return AgentResult(
@@ -88,8 +117,10 @@ class DesignAgent(BaseAgent):
         return {
             "rule_id": rule["id"],
             "rule_type": rule_type,
+            "logic": logic(rule),
+            "implementation": implementation(rule["id"], backend_language(target_stack)),
             "modern_layer": modern_layer,
-            "modern_equivalent": modern_equivalent,
+            "modern_equivalent": rule.get("modern_equivalent") or modern_equivalent,
             "source_provenance": rule.get("provenance"),
             "raw_snippet": rule.get("raw_snippet", ""),
             "status": "mapped",

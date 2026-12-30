@@ -8,10 +8,14 @@ configured language instead of the coarse regex heuristics.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+import subprocess
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
+
+from .structured_rules import structure_cobol
 
 
 def deterministic_rule_id(
@@ -83,7 +87,7 @@ class CobolParser(LegacyParser):
         if not stripped:
             return True
         # Fixed-format COBOL comment indicator in column 7
-        if len(line) >= 7 and line[6] in ("*", "/"):
+        if len(line) >= 7 and line[6] in ("*", "/") and not line[:6].strip(" 0123456789"):
             return True
         return stripped.startswith("*>")
 
@@ -222,7 +226,12 @@ class CobolParser(LegacyParser):
                     )
                 )
 
-        return rules
+        return structure_cobol(
+            lines, rules, self._is_comment,
+            lambda kind, line, raw, name: self._build_rule(
+                kind, raw, source_path, line, raw, name
+            ),
+        )
 
     @staticmethod
     def _build_rule(
@@ -250,276 +259,37 @@ class CobolParser(LegacyParser):
 
 
 class JavaScriptParser(LegacyParser):
-    """Heuristic parser for JavaScript / Node / Express / React / Mongoose code.
+    """Batch syntax analysis via the local TypeScript compiler, without executing inputs."""
 
-    Extracts Express routes, Mongoose models/schemas, exported handlers/components,
-    data access calls, auth/role guards, decision branches, and environment constants.
-    """
+    suffixes = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"}
 
-    _ROUTE_RE = re.compile(
-        r"\b(?:router|app)\.(get|post|put|patch|delete|use)\(\s*['\"`]([^'\"`]+)['\"`]",
-        re.IGNORECASE | re.DOTALL,
-    )
-    _MODEL_RE = re.compile(
-        r"\bmongoose\.model\(\s*['\"`]([^'\"`]+)['\"`]",
-        re.IGNORECASE,
-    )
-    _SCHEMA_RE = re.compile(
-        r"\b(?:const|let|var)\s+(\w+Schema)\s*=\s*new\s+mongoose\.Schema",
-        re.IGNORECASE,
-    )
-    _EXPORT_RE = re.compile(
-        r"(?:exports\.(\w+)\s*=|export\s+(?:default\s+)?(?:function|const|class)\s+(\w+))"
-    )
-    _EXPORT_DEFAULT_ID_RE = re.compile(
-        r"^\s*export\s+default\s+([A-Z]\w*)\s*;?\s*$",
-        re.MULTILINE,
-    )
-    _JS_SUFFIXES = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
-    _ENV_RE = re.compile(r"\bprocess\.env\.([A-Z_][A-Z0-9_]*)")
-    _DB_ACCESS_RE = re.compile(
-        r"\b([A-Z]\w*)\.(find|findById|findOne|findOneAndUpdate|updateMany|updateOne|deleteOne|remove|save|create|populate|aggregate)\s*\("
-    )
-    _DECISION_RE = re.compile(r"^\s*(?:if|else\s+if|switch|case)\s*[\(\s]")
-    _ENUM_RE = re.compile(r"\benum\s*:\s*\[([^\]]+)\]", re.IGNORECASE)
-    _AUTH_RE = re.compile(
-        r"\b(isSignedIn|isAuthenticated|isAdmin|expressJwt|jwt\.sign|jwt\.verify|createHmac)\b"
-    )
-    _EXTERNAL_RE = re.compile(
-        r"\b(braintree|nodemailer|transporter\.sendMail|fetch\s*\(|axios\.)\b",
-        re.IGNORECASE,
-    )
-
-    @staticmethod
-    def _is_comment(line: str) -> bool:
-        stripped = line.strip()
-        return not stripped or stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*")
+    def parse_many(self, inputs: dict[str, str]) -> dict[str, dict[str, Any]]:
+        batch = [{"path": path, "text": text} for path, text in inputs.items()
+                 if Path(path).suffix.lower() in self.suffixes]
+        if not batch:
+            return {}
+        script = Path(__file__).with_name("javascript_ast.cjs")
+        try:
+            process = subprocess.run(
+                ["node", str(script)], input=json.dumps(batch), capture_output=True,
+                encoding="utf-8", timeout=120,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError("JavaScript analysis requires Node.js and npm ci") from exc
+        if process.returncode:
+            raise RuntimeError("AST analysis failed. Check Node.js and npm ci. " + process.stderr[:500])
+        return {tree["path"]: tree for tree in json.loads(process.stdout)}
 
     def parse_file(self, path: Path) -> dict[str, Any]:
-        text = path.read_text(encoding="utf-8", errors="replace")
-        return self.parse_text(text, path.as_posix())
+        return self.parse_text(path.read_text(encoding="utf-8"), path.as_posix())
 
     def parse_text(self, text: str, source_path: str) -> dict[str, Any]:
-        if Path(source_path).suffix.lower() not in self._JS_SUFFIXES:
-            return {"path": source_path, "raw_text": text, "objects": []}
-
-        objects: list[dict[str, Any]] = []
-        seen_objects: set[tuple[str, str, int]] = set()
-        lines = text.splitlines()
-
-        def _add_object(name: str, obj_type: str, line_start: int) -> None:
-            key = (name, obj_type, line_start)
-            if key not in seen_objects:
-                seen_objects.add(key)
-                objects.append(
-                    {
-                        "name": name,
-                        "type": obj_type,
-                        "line_start": line_start,
-                        "source_path": source_path,
-                    }
-                )
-
-        # Full-text scan for single-line and multi-line Express routes
-        for rm in self._ROUTE_RE.finditer(text):
-            line_no = text[: rm.start()].count("\n") + 1
-            if self._is_comment(lines[line_no - 1]):
-                continue
-            method, route = rm.group(1).upper(), rm.group(2)
-            _add_object(f"{method} {route}", "route", line_no)
-
-        # Full-text scan for `export default ComponentName;` React components
-        for dm in self._EXPORT_DEFAULT_ID_RE.finditer(text):
-            comp_name = dm.group(1)
-            decl_match = re.search(
-                rf"\b(?:const|let|var|function|class)\s+{re.escape(comp_name)}\b",
-                text,
-            )
-            line_no = (
-                text[: decl_match.start()].count("\n") + 1
-                if decl_match
-                else text[: dm.start()].count("\n") + 1
-            )
-            _add_object(comp_name, "component", line_no)
-
-        for idx, line in enumerate(lines, start=1):
-            if self._is_comment(line):
-                continue
-            mm = self._MODEL_RE.search(line)
-            if mm:
-                _add_object(mm.group(1), "model", idx)
-            em = self._EXPORT_RE.search(line)
-            if em:
-                name = em.group(1) or em.group(2)
-                if name:
-                    _add_object(name, "handler", idx)
-
-        objects.sort(key=lambda o: o["line_start"])
-        return {
-            "path": source_path,
-            "raw_text": text,
-            "objects": objects,
-        }
+        return self.parse_many({source_path: text}).get(source_path, {
+            "path": source_path, "objects": [], "rules": [], "diagnostics": [],
+        })
 
     def extract_rules(self, tree: dict[str, Any]) -> list[dict[str, Any]]:
-        source_path = tree["path"]
-        if Path(source_path).suffix.lower() not in self._JS_SUFFIXES:
-            return []
-
-        text = tree.get("raw_text", "")
-        lines = text.splitlines()
-        rules: list[dict[str, Any]] = []
-        current_obj: str | None = None
-
-        # Full-text scan for single-line and multi-line Express routes
-        for rm in self._ROUTE_RE.finditer(text):
-            line_no = text[: rm.start()].count("\n") + 1
-            if self._is_comment(lines[line_no - 1]):
-                continue
-            method, route = rm.group(1).upper(), rm.group(2)
-            snippet = " ".join(rm.group(0).split())
-            rules.append(
-                self._build_rule(
-                    "process",
-                    f"Express route {method} {route} at {source_path}:{line_no}",
-                    source_path,
-                    line_no,
-                    snippet,
-                    f"{method} {route}",
-                    "route",
-                )
-            )
-
-        for idx, line in enumerate(lines, start=1):
-            if self._is_comment(line):
-                continue
-            stripped = line.strip()
-
-            em = self._EXPORT_RE.search(line)
-            if em:
-                current_obj = em.group(1) or em.group(2)
-
-            sm = self._SCHEMA_RE.search(line)
-            if sm:
-                current_obj = sm.group(1)
-                rules.append(
-                    self._build_rule(
-                        "data_access",
-                        f"Mongoose schema {current_obj} at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "schema",
-                    )
-                )
-
-            enm = self._ENUM_RE.search(line)
-            if enm:
-                rules.append(
-                    self._build_rule(
-                        "constant",
-                        f"Domain enum values at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "constant",
-                    )
-                )
-
-            envm = self._ENV_RE.search(line)
-            if envm:
-                rules.append(
-                    self._build_rule(
-                        "constant",
-                        f"Environment config {envm.group(1)} at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        envm.group(1),
-                        "env",
-                    )
-                )
-
-            dbm = self._DB_ACCESS_RE.search(line)
-            if dbm and dbm.group(1) not in ("console", "res", "req", "Array", "Object", "JSON", "Promise"):
-                rules.append(
-                    self._build_rule(
-                        "data_access",
-                        f"MongoDB query {dbm.group(1)}.{dbm.group(2)} at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "query",
-                    )
-                )
-
-            if self._AUTH_RE.search(line):
-                rules.append(
-                    self._build_rule(
-                        "decision",
-                        f"Auth/security rule at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "auth",
-                    )
-                )
-            elif self._DECISION_RE.match(line):
-                rules.append(
-                    self._build_rule(
-                        "decision",
-                        f"Conditional logic at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "branch",
-                    )
-                )
-
-            if self._EXTERNAL_RE.search(line):
-                rules.append(
-                    self._build_rule(
-                        "process",
-                        f"External integration/service call at {source_path}:{idx}",
-                        source_path,
-                        idx,
-                        stripped,
-                        current_obj,
-                        "integration",
-                    )
-                )
-
-        return rules
-
-    @staticmethod
-    def _build_rule(
-        rule_type: str,
-        description: str,
-        source_path: str,
-        line: int,
-        raw: str,
-        object_name: str | None = None,
-        object_type: str | None = None,
-    ) -> dict[str, Any]:
-        return {
-            "id": deterministic_rule_id(source_path, line, rule_type, raw),
-            "type": rule_type,
-            "description": description,
-            "raw_snippet": raw,
-            "provenance": {
-                "source_type": "code",
-                "source_path": source_path,
-                "line_start": line,
-                "line_end": line,
-                "object_name": object_name,
-                "object_type": object_type,
-            },
-        }
+        return tree["rules"]
 
 
 PARSERS: dict[str, type[LegacyParser]] = {
