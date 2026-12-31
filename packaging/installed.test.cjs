@@ -22,6 +22,8 @@ test('offline install, isolated interpreter and real lifecycle', t => {
   const tar = win ? path.join(process.env.SystemRoot,'System32','tar.exe') : '/usr/bin/tar';
   if (!win) {
     fs.symlinkSync(tar,path.join(tools,'tar'));
+    const gzip = ['/usr/bin/gzip','/bin/gzip'].find(p => fs.existsSync(p));
+    if (gzip) fs.symlinkSync(gzip,path.join(tools,'gzip'));
     fs.symlinkSync(process.execPath,path.join(tools,'node'));
   }
   env.PATH = [path.join(work,'node_modules','.bin'),win ? path.dirname(process.execPath) : tools,
