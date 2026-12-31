@@ -111,18 +111,18 @@ const SHOTS = {
 
 const INSTALL_SNIPPETS = {
   npm: {
-    cmd: `# Bundled CLI (no system Python needed)
-npm i -g --offline --ignore-scripts ./dist/*.tgz
+    cmd: `# Install live from npm (Node 24+ & Python 3.10+)
+npm install -g legacy-modernization-agent
 modernize doctor
 modernize init --example
 modernize run`,
-    note: 'Includes pinned CPython 3.13.18 runtime + Node dependencies. Use --project DIR for any workspace.'
+    note: 'Live on npm (v0.1.0). Or grab a bundled-Python offline tarball from GitHub Releases v0.1.1.'
   },
   pip: {
-    cmd: `# Standalone local progress dashboard (Python 3.10+, zero extra deps)
-python -m pip install ./dist/legacy_modernization_dashboard-0.1.0-py3-none-any.whl
-modernize-dashboard --project ./your-workspace --port 8765 --no-open`,
-    note: 'Read-only by default. Pass --enable-operations with operator tokens for pause/resume/retry controls.'
+    cmd: `# Install live from PyPI (Python 3.10+, zero deps)
+pip install legacy-modernization-dashboard
+modernize-dashboard --project ./your-workspace --port 8765`,
+    note: 'Live on PyPI (v0.1.1). Read-only by default; add --enable-operations for RBAC ops controls.'
   },
   source: {
     cmd: `git clone https://github.com/Sonooo/legacy-modernization-agent.git
@@ -135,11 +135,16 @@ npm test && python -m pytest -q`,
 };
 
 const WALKTHROUGHS = {
-  cobol: [
-    { title: 'Initialize the bundled order example', desc: 'Creates project.config.json, ORDER-VALIDATION.cbl, VALIDATE_ORDER.sql, and fixture cases.', cmd: 'mkdir order-demo && cd order-demo\nmodernize init --example' },
-    { title: 'Run discovery, documentation, and planning', desc: 'Expect exit code 2 (PAUSED) so a reviewer can inspect rules, questions, and target design before building.', cmd: 'modernize run\nmodernize status' },
-    { title: 'Review & approve after client sign-off', desc: 'Edit outputs/rules/rules.json and business_questions.json (or use scripts/business_review.py), refresh, then approve.', cmd: 'modernize run --approve --by "Client Approver"' },
-    { title: 'Open the live progress dashboard', desc: 'Monitor lifecycle stages, coverage checks, archived runs, and business review items locally.', cmd: 'modernize dashboard --port 8765' }
+  npm: [
+    { title: 'Install the CLI from npm (or offline GitHub Release)', desc: 'Requires Node.js 24+ and Python 3.10+. For zero-Python machines, download the platform .tgz from GitHub Releases v0.1.1.', cmd: 'npm install -g legacy-modernization-agent\nmodernize doctor' },
+    { title: 'Scaffold the bundled COBOL/SQL demo', desc: 'Creates project.config.json, ORDER-VALIDATION.cbl, VALIDATE_ORDER.sql, and parity fixtures with zero external DB needed.', cmd: 'mkdir order-demo && cd order-demo\nmodernize init --example' },
+    { title: 'Run discovery, documentation, design & planning', desc: 'Expect exit code 2 (PAUSED) at Stage 6 so you can review outputs/rules/rules.json, questions, and MODERNIZATION_PLAN.md.', cmd: 'modernize run\nmodernize status' },
+    { title: 'Approve after client review & verify release', desc: 'Records the SHA-256 plan fingerprint, generates TypeScript/Python code, runs parity + COV checks, and archives evidence.', cmd: 'modernize run --approve --by "Client Approver"\nmodernize verify <RUN_ID>' }
+  ],
+  pip: [
+    { title: 'Install the standalone dashboard from PyPI', desc: 'Pure Python 3.10+ package with zero third-party runtime dependencies.', cmd: 'pip install legacy-modernization-dashboard\nmodernize-dashboard --help' },
+    { title: 'Open a workspace in read-only monitoring mode', desc: 'Serves locally on 127.0.0.1 without executing project code. Auto-refreshes every 4 seconds across Overview, Data migrations, and Business review tabs.', cmd: 'modernize-dashboard --project ./order-demo --port 8765 --no-open' },
+    { title: 'Optional: enable authenticated operations mode', desc: 'Adds RBAC login, CSRF protection, SSE streaming (/api/events), failure filtering, redacted evidence exports, and idempotent pause/resume/retry.', cmd: 'set MODERNIZE_OPERATOR_TOKENS=[{"name":"ops","role":"operator","token":"<secret>"}]\nmodernize-dashboard --project ./order-demo --enable-operations --port 8765' }
   ],
   mern: [
     { title: 'Scan existing JS/TS/MERN repositories', desc: 'Static AST discovery classifies Express routes, Mongoose schemas, and React client calls without executing legacy code.', cmd: 'modernize scan ./legacy --json\nmodernize init' },
@@ -429,7 +434,7 @@ function setGuide(key) {
   guidePanel.replaceChildren(list);
 }
 document.querySelectorAll('[data-guide]').forEach(btn => btn.addEventListener('click', () => setGuide(btn.dataset.guide)));
-setGuide('cobol');
+setGuide('npm');
 
 // Oracle CDC strategy selector
 const oraclePanel = document.getElementById('oraclePanel');

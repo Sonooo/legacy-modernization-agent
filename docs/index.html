@@ -21,11 +21,13 @@
       </a>
       <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
       <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+        <a href="#problems">Why Modernize</a>
         <a href="#lifecycle">Lifecycle</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#install">Install (npm &amp; pip)</a>
+        <a href="#screenshots">Screenshots</a>
         <a href="#features">Features</a>
-        <a href="#screenshots">Dashboard</a>
-        <a href="#getting-started">Get Started</a>
-        <a href="#databases">Databases &amp; Oracle CDC</a>
+        <a href="#databases">Databases</a>
         <a href="#cli">CLI</a>
         <a href="https://github.com/Sonooo/legacy-modernization-agent" rel="noopener">GitHub</a>
         <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">☾</button>
@@ -45,9 +47,14 @@
             release reports—all locally on your machine.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#lifecycle">Explore Lifecycle</a>
-            <a class="btn btn-secondary" href="#getting-started">Step-by-Step Guide</a>
-            <a class="btn btn-secondary" href="https://github.com/Sonooo/legacy-modernization-agent" rel="noopener">View Repository</a>
+            <a class="btn btn-primary" href="#install">Install (npm &amp; pip)</a>
+            <a class="btn btn-secondary" href="#problems">Problems Solved</a>
+            <a class="btn btn-secondary" href="#lifecycle">Explore Lifecycle</a>
+          </div>
+          <div class="pkg-links">
+            <a class="pkg-pill" href="https://www.npmjs.com/package/legacy-modernization-agent" rel="noopener">npm · v0.1.0</a>
+            <a class="pkg-pill" href="https://pypi.org/project/legacy-modernization-dashboard/" rel="noopener">PyPI · v0.1.1</a>
+            <a class="pkg-pill" href="https://github.com/Sonooo/legacy-modernization-agent/releases/tag/v0.1.1" rel="noopener">Releases · v0.1.1</a>
           </div>
           <div class="stats-row">
             <div class="stat-pill"><b>9 Stages</b><span>HITL approval gate</span></div>
@@ -65,6 +72,155 @@
           <div id="heroInstallBox"></div>
           <p class="install-note" id="heroInstallNote"></p>
         </aside>
+      </div>
+    </section>
+
+    <section class="block alt" id="problems">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Problems This Tool Solves</div>
+          <h2>Why legacy rewrites fail—and how evidence-gated modernization fixes it.</h2>
+          <p>Most modernization projects fail not because teams cannot write new code, but because undocumented business rules, silent data drift, unreviewed AI edits, and risky cutovers break production.</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card risk">
+            <div class="compare-head">
+              <span class="badge warn">Without Modernize</span>
+              <h3>Ad-hoc Big-Bang Rewrite</h3>
+            </div>
+            <svg class="compare-svg" viewBox="0 0 460 155" role="img" aria-label="Diagram of risky big-bang rewrite failure points">
+              <g font-family="system-ui, sans-serif" font-size="11.5" text-anchor="middle">
+                <rect x="8" y="24" width="94" height="52" rx="10" fill="#ffe4e7" stroke="#c93b52"/>
+                <text x="55" y="47" fill="#7c192b" font-weight="700">Legacy Code</text>
+                <text x="55" y="63" fill="#9a2c40" font-size="10">Hidden rules</text>
+
+                <rect x="128" y="24" width="96" height="52" rx="10" fill="#ffe4e7" stroke="#c93b52" stroke-dasharray="4 3"/>
+                <text x="176" y="47" fill="#7c192b" font-weight="700">Blind Rewrite</text>
+                <text x="176" y="63" fill="#9a2c40" font-size="10">AI guesses logic</text>
+
+                <rect x="250" y="24" width="94" height="52" rx="10" fill="#ffe4e7" stroke="#c93b52"/>
+                <text x="297" y="47" fill="#7c192b" font-weight="700">Bulk Copy</text>
+                <text x="297" y="63" fill="#9a2c40" font-size="10">Silent rounding</text>
+
+                <rect x="368" y="24" width="84" height="52" rx="10" fill="#991b2e"/>
+                <text x="410" y="47" fill="#ffffff" font-weight="700">Cutover</text>
+                <text x="410" y="63" fill="#ffd6dc" font-size="10">No rollback</text>
+
+                <g stroke="#c93b52" stroke-width="2" fill="none">
+                  <line x1="102" y1="50" x2="126" y2="50"/>
+                  <line x1="224" y1="50" x2="248" y2="50"/>
+                  <line x1="344" y1="50" x2="366" y2="50"/>
+                </g>
+
+                <rect x="18" y="100" width="424" height="40" rx="9" fill="#fff1f2" stroke="#f5b3be"/>
+                <text x="230" y="124" fill="#881337" font-weight="650">Result: Regression bugs, lost edge cases, downtime &amp; failed audits</text>
+              </g>
+            </svg>
+          </article>
+
+          <article class="compare-card safe">
+            <div class="compare-head">
+              <span class="badge ok">With Modernize</span>
+              <h3>Proof-Driven HITL Pipeline</h3>
+            </div>
+            <svg class="compare-svg" viewBox="0 0 460 155" role="img" aria-label="Diagram of safe Modernize pipeline with approval gate and parity">
+              <g font-family="system-ui, sans-serif" font-size="11.5" text-anchor="middle">
+                <rect x="8" y="24" width="90" height="52" rx="10" fill="#ebe9ff" stroke="#5546d9"/>
+                <text x="53" y="47" fill="#182342" font-weight="700">Static AST</text>
+                <text x="53" y="63" fill="#4f46b4" font-size="10">Line citations</text>
+
+                <rect x="116" y="24" width="94" height="52" rx="10" fill="#fff2d6" stroke="#b4690e" stroke-dasharray="4 3"/>
+                <text x="163" y="47" fill="#6b3e04" font-weight="700">HITL Gate</text>
+                <text x="163" y="63" fill="#895103" font-size="10">Exit 2 sign-off</text>
+
+                <rect x="228" y="24" width="110" height="52" rx="10" fill="#dff7ef" stroke="#0a8f6f"/>
+                <text x="283" y="47" fill="#064e3b" font-weight="700">Parity &amp; CDC</text>
+                <text x="283" y="63" fill="#08694f" font-size="10">Exact decimals</text>
+
+                <rect x="356" y="24" width="96" height="52" rx="10" fill="#0d1733" stroke="#0a8f6f"/>
+                <text x="404" y="47" fill="#ffffff" font-weight="700">Safe Cutover</text>
+                <text x="404" y="63" fill="#68e6c9" font-size="10">Reversible drill</text>
+
+                <g stroke="#0a8f6f" stroke-width="2" fill="none">
+                  <line x1="98" y1="50" x2="114" y2="50"/>
+                  <line x1="210" y1="50" x2="226" y2="50"/>
+                  <line x1="338" y1="50" x2="354" y2="50"/>
+                </g>
+
+                <rect x="18" y="100" width="424" height="40" rx="9" fill="#e6fbf3" stroke="#8de0c1"/>
+                <text x="230" y="124" fill="#065f46" font-weight="650">Result: Unchanged business logic, upgraded UX &amp; SHA-256 audit trail</text>
+              </g>
+            </svg>
+          </article>
+        </div>
+
+        <div class="problem-grid">
+          <article class="problem-card">
+            <span class="badge warn">Problem 1 · Tribal Knowledge</span>
+            <h3>Buried Business Rules</h3>
+            <p>Critical thresholds and edge cases hide inside 20-year-old COBOL, PL/SQL, or Express/React code nobody remembers.</p>
+            <div class="fix-line"><strong>Solved:</strong> Static extraction produces deterministic rule IDs, exact source line ranges, branch trees, and workflow graphs without executing legacy code.</div>
+          </article>
+          <article class="problem-card">
+            <span class="badge warn">Problem 2 · Unchecked AI</span>
+            <h3>Silent Hallucinations</h3>
+            <p>Asking an LLM to rewrite a repo directly often flips <code>&gt;</code> to <code>&gt;=</code>, drops branches, or overwrites manual developer edits.</p>
+            <div class="fix-line"><strong>Solved:</strong> Mandatory Exit-2 client approval gate, plan SHA-256 fingerprinting, ownership manifests, and runtime parity tests block mismatches automatically.</div>
+          </article>
+          <article class="problem-card">
+            <span class="badge warn">Problem 3 · Data Corruption</span>
+            <h3>Precision, Timezone &amp; CDC Drift</h3>
+            <p>JavaScript numbers silently round 22-digit decimals, UTC offsets get lost, and replayed events duplicate or orphan child rows.</p>
+            <div class="fix-line"><strong>Solved:</strong> Exact string/<code>Decimal128</code> transforms, Oracle <code>AS OF SCN</code> snapshots, PG <code>test_decoding</code> CDC, idempotent dedup, and row-by-row reconciliation.</div>
+          </article>
+          <article class="problem-card">
+            <span class="badge warn">Problem 4 · Legacy UX Debt</span>
+            <h3>Lift-and-Shift Without Value</h3>
+            <p>Migrating legacy code 1-to-1 carries forward dated UIs, slow full-page reloads, and missing admin workflows.</p>
+            <div class="fix-line"><strong>Solved:</strong> Target design explicitly upgrades UI/UX, responsiveness, and architecture (NestJS/Next.js/FastAPI) while locking business logic to verified parity.</div>
+          </article>
+          <article class="problem-card">
+            <span class="badge warn">Problem 5 · Risky Go-Live</span>
+            <h3>Irreversible Cutovers</h3>
+            <p>Switching traffic without shadow drills, freeze checklists, or reverse-sync paths turns post-write bugs into prolonged outages.</p>
+            <div class="fix-line"><strong>Solved:</strong> P17 enforces backup/health checklists, controlled rollout thresholds, and separate pre-write vs post-write reverse-sync rollback drills.</div>
+          </article>
+          <article class="problem-card">
+            <span class="badge warn">Problem 6 · Compliance</span>
+            <h3>Zero Auditability &amp; Secret Leaks</h3>
+            <p>Cloud SaaS tools risk exposing source code, customer records, and DB credentials outside your network.</p>
+            <div class="fix-line"><strong>Solved:</strong> 100% local-first execution, env/vault secret refs, redacted metadata reports, SBOMs, and HMAC-SHA256 signed run archives.</div>
+          </article>
+        </div>
+
+        <div class="svg-card">
+          <h3>Risk Reduction Impact Across Modernization Dimensions</h3>
+          <svg class="flow-svg" viewBox="0 0 920 235" role="img" aria-label="Comparison chart showing coverage and safety gains of Modernize vs ad-hoc rewrite">
+            <g font-family="system-ui, sans-serif" font-size="12.5">
+              <text x="16" y="22" fill="var(--muted)" font-weight="700">Key Readiness Dimension</text>
+              <text x="720" y="22" fill="#e14b63" font-weight="700">■ Ad-hoc rewrite</text>
+              <text x="828" y="22" fill="var(--emerald)" font-weight="700">■ Modernize</text>
+
+              <text x="16" y="58" fill="var(--ink)" font-weight="600">Rule-to-Source Traceability</text>
+              <rect x="250" y="42" width="120" height="14" rx="7" fill="#f5b3be"/><text x="378" y="54" fill="#d9586e" font-size="11">Manual / partial</text>
+              <rect x="250" y="60" width="600" height="14" rx="7" fill="#0a8f6f"/><text x="858" y="72" fill="var(--emerald)" font-size="11" font-weight="700">COV-001/009</text>
+
+              <text x="16" y="102" fill="var(--ink)" font-weight="600">Approval Before Code Changes</text>
+              <rect x="250" y="86" width="90" height="14" rx="7" fill="#f5b3be"/><text x="348" y="98" fill="#d9586e" font-size="11">Informal PRs</text>
+              <rect x="250" y="104" width="600" height="14" rx="7" fill="#0a8f6f"/><text x="858" y="116" fill="var(--emerald)" font-size="11" font-weight="700">Exit 2 Gate</text>
+
+              <text x="16" y="146" fill="var(--ink)" font-weight="600">Data Precision &amp; CDC Idempotency</text>
+              <rect x="250" y="130" width="180" height="14" rx="7" fill="#f5b3be"/><text x="438" y="142" fill="#d9586e" font-size="11">Spot checks only</text>
+              <rect x="250" y="148" width="600" height="14" rx="7" fill="#0a8f6f"/><text x="858" y="160" fill="var(--emerald)" font-size="11" font-weight="700">100% Verified</text>
+
+              <text x="16" y="190" fill="var(--ink)" font-weight="600">Rollback &amp; Credential Hygiene</text>
+              <rect x="250" y="174" width="150" height="14" rx="7" fill="#f5b3be"/><text x="408" y="186" fill="#d9586e" font-size="11">Ad-hoc scripts</text>
+              <rect x="250" y="192" width="600" height="14" rx="7" fill="#0a8f6f"/><text x="858" y="204" fill="var(--emerald)" font-size="11" font-weight="700">Drilled &amp; Local</text>
+            </g>
+            <text x="16" y="226" font-family="system-ui, sans-serif" font-size="11" fill="var(--muted)">Qualitative architecture comparison illustrating built-in framework gates vs typical manual rewrites (not benchmark timings).</text>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -136,7 +292,85 @@
       </div>
     </section>
 
-    <section class="block alt" id="features">
+    <section class="block alt" id="architecture">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">System Architecture</div>
+          <h2>Modular local engines orchestrated with immutable run archives.</h2>
+          <p>Python coordinates agents, governance, and dashboards; Node.js handles TypeScript/JS AST parsing, database connectors, CDC streaming, and Playwright verification.</p>
+        </div>
+        <div class="svg-card">
+          <h3>End-to-End Component Architecture</h3>
+          <svg class="flow-svg" viewBox="0 0 980 280" role="img" aria-label="System architecture diagram showing inputs, Python and Node engines, approval gate, targets, and archive">
+            <g font-family="system-ui, sans-serif" text-anchor="middle">
+              <!-- Inputs column -->
+              <rect x="14" y="26" width="160" height="224" rx="14" fill="#eef1fa" stroke="#c8d2ec"/>
+              <text x="94" y="50" fill="#5546d9" font-size="11.5" font-weight="750">INPUTS (READ-ONLY)</text>
+              <rect x="28" y="66" width="132" height="44" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="94" y="92" fill="#182342" font-size="10.8" font-weight="650">COBOL · SQL · JS · MERN</text>
+              <rect x="28" y="122" width="132" height="44" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="94" y="148" fill="#182342" font-size="11.5" font-weight="650">project.config.json</text>
+              <rect x="28" y="178" width="132" height="58" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="94" y="199" fill="#182342" font-size="11.5" font-weight="650">Source Databases</text>
+              <text x="94" y="214" fill="#54617d" font-size="9.5">Oracle · PG · MySQL</text>
+              <text x="94" y="227" fill="#54617d" font-size="9.5">SQL Server · MongoDB</text>
+
+              <!-- Core Engines -->
+              <rect x="218" y="26" width="286" height="224" rx="14" fill="#0d1733" stroke="#5546d9" stroke-width="1.5"/>
+              <text x="361" y="50" fill="#8af3db" font-size="11.5" font-weight="750">LOCAL MODERNIZE ENGINE</text>
+              <rect x="234" y="66" width="122" height="72" rx="9" fill="#1c2752" stroke="#5546d9"/>
+              <text x="295" y="94" fill="#ffffff" font-size="12" font-weight="700">Python Agents</text>
+              <text x="295" y="111" fill="#cbd5f5" font-size="10">Rules · Docs · Review</text>
+              <text x="295" y="125" fill="#cbd5f5" font-size="10">Coverage · Cutover</text>
+
+              <rect x="368" y="66" width="122" height="72" rx="9" fill="#1c2752" stroke="#5546d9"/>
+              <text x="429" y="94" fill="#ffffff" font-size="12" font-weight="700">Node.js Runtime</text>
+              <text x="429" y="111" fill="#cbd5f5" font-size="10">TS AST · DB Drivers</text>
+              <text x="429" y="125" fill="#cbd5f5" font-size="10">CDC · Playwright E2E</text>
+
+              <rect x="234" y="156" width="256" height="40" rx="9" fill="#fff2d6" stroke="#b4690e"/>
+              <text x="362" y="180" fill="#6b3e04" font-size="12" font-weight="750">HITL Client Approval Gate (SHA-256 Plan)</text>
+
+              <rect x="234" y="206" width="256" height="30" rx="8" fill="#143c35" stroke="#34d399"/>
+              <text x="362" y="225" fill="#a7f3d0" font-size="11" font-weight="650">env:// · file:// · vault:// Secrets (Zero Leaks)</text>
+
+              <!-- Targets -->
+              <rect x="548" y="26" width="206" height="224" rx="14" fill="#e8fbf4" stroke="#7bd6b5"/>
+              <text x="651" y="50" fill="#08694f" font-size="11.5" font-weight="750">MODERNIZED TARGETS</text>
+              <rect x="564" y="66" width="174" height="52" rx="9" fill="#ffffff" stroke="#0a8f6f"/>
+              <text x="651" y="89" fill="#111b36" font-size="12" font-weight="700">Services &amp; Full-Stack</text>
+              <text x="651" y="106" fill="#54617d" font-size="10">NestJS · Next.js · FastAPI</text>
+              <rect x="564" y="130" width="174" height="52" rx="9" fill="#ffffff" stroke="#0a8f6f"/>
+              <text x="651" y="153" fill="#111b36" font-size="12" font-weight="700">Staging &amp; Live CDC</text>
+              <text x="651" y="170" fill="#54617d" font-size="10">PostgreSQL · MongoDB ReplSet</text>
+              <rect x="564" y="194" width="174" height="42" rx="9" fill="#ffffff" stroke="#0a8f6f"/>
+              <text x="651" y="219" fill="#111b36" font-size="12" font-weight="650">Paired E2E &amp; Parity</text>
+
+              <!-- Evidence & Dashboard -->
+              <rect x="794" y="26" width="172" height="224" rx="14" fill="#ebe9ff" stroke="#b9b1ff"/>
+              <text x="880" y="50" fill="#5546d9" font-size="11.5" font-weight="750">AUDIT &amp; UI</text>
+              <rect x="808" y="66" width="144" height="56" rx="9" fill="#ffffff" stroke="#5546d9"/>
+              <text x="880" y="90" fill="#111b36" font-size="12" font-weight="700">Dashboard (PyPI)</text>
+              <text x="880" y="107" fill="#54617d" font-size="10">Read-only / RBAC Ops</text>
+              <rect x="808" y="134" width="144" height="48" rx="9" fill="#ffffff" stroke="#5546d9"/>
+              <text x="880" y="156" fill="#111b36" font-size="12" font-weight="700">SHA-256 Archive</text>
+              <text x="880" y="171" fill="#54617d" font-size="10">runs/&lt;id&gt;/manifest.json</text>
+              <rect x="808" y="194" width="144" height="42" rx="9" fill="#ffffff" stroke="#5546d9"/>
+              <text x="880" y="219" fill="#111b36" font-size="12" font-weight="650">SBOM &amp; Drill Logs</text>
+
+              <!-- Arrows -->
+              <g stroke="#5546d9" stroke-width="2.2" fill="none">
+                <line x1="174" y1="138" x2="216" y2="138"/>
+                <line x1="504" y1="138" x2="546" y2="138"/>
+                <line x1="754" y1="138" x2="792" y2="138"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
       <div class="wrap">
         <div class="sec-head">
           <div class="sec-tag">Capabilities (P0–P19)</div>
@@ -200,7 +434,7 @@
       </div>
     </section>
 
-    <section class="block" id="screenshots">
+    <section class="block alt" id="screenshots">
       <div class="wrap">
         <div class="sec-head">
           <div class="sec-tag">Real UI Screenshots</div>
@@ -222,24 +456,45 @@
       </div>
     </section>
 
-    <section class="block alt" id="getting-started">
+    <section class="block" id="install">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-tag">Step-by-Step Usage</div>
-          <h2>Pick your modernization track and run locally in minutes.</h2>
-          <p>Every workflow preserves existing files, isolates outputs per configuration, and requires explicit authorization before writing targets.</p>
+          <div class="sec-tag">Install &amp; Step-by-Step Usage</div>
+          <h2>Install from npm or PyPI—and run locally in minutes.</h2>
+          <p>Use the <strong>npm CLI</strong> for scanning, rule extraction, code generation, database staging, and CDC. Use the <strong>PyPI dashboard</strong> as a zero-dependency local viewer (or authenticated ops control plane) for any workspace.</p>
         </div>
         <div class="filter-row" role="tablist" aria-label="Walkthrough tracks">
-          <button class="pill-btn" role="tab" type="button" data-guide="cobol" aria-selected="true">COBOL / SQL Demo</button>
+          <button class="pill-btn" role="tab" type="button" data-guide="npm" aria-selected="true">npm CLI (Full Tool)</button>
+          <button class="pill-btn" role="tab" type="button" data-guide="pip" aria-selected="false">pip Dashboard (PyPI)</button>
           <button class="pill-btn" role="tab" type="button" data-guide="mern" aria-selected="false">MERN Full-Stack</button>
           <button class="pill-btn" role="tab" type="button" data-guide="data" aria-selected="false">Database &amp; CDC</button>
           <button class="pill-btn" role="tab" type="button" data-guide="ops" aria-selected="false">Ops &amp; Governance</button>
         </div>
         <div id="guidePanel" class="panel" role="tabpanel"></div>
+
+        <div class="oracle-grid" style="margin-top:22px">
+          <div class="panel">
+            <h3 style="margin:0 0 8px">Exit Codes &amp; Automation Contract</h3>
+            <ul class="check-list">
+              <li><strong>Exit <code>0</code> (RELEASE / VERIFIED):</strong> All configured parity, coverage, data, and drill checks passed.</li>
+              <li><strong>Exit <code>2</code> (PAUSED):</strong> Expected stop at the Human-in-the-Loop approval gate. Review plans before approving.</li>
+              <li><strong>Exit <code>1</code> (BLOCK / ERROR):</strong> Parse failure, missing keys, failed build, parity mismatch, or stale approval.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 8px">Minimal <code>project.config.json</code></h3>
+            <div class="code-box"><pre>{
+  "legacy": { "language": "COBOL", "source_paths": ["./examples"] },
+  "target": { "backend": "NestJS" },
+  "parity": { "fixtures": "./tests/fixtures" },
+  "output": { "outputs_dir": "./outputs" }
+}</pre></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="block" id="databases">
+    <section class="block alt" id="databases">
       <div class="wrap">
         <div class="sec-head">
           <div class="sec-tag">Database Verification &amp; Oracle CDC</div>
@@ -315,7 +570,7 @@
       </div>
     </section>
 
-    <section class="block alt" id="cli">
+    <section class="block" id="cli">
       <div class="wrap">
         <div class="sec-head">
           <div class="sec-tag">Command Reference</div>
@@ -332,7 +587,7 @@
       </div>
     </section>
 
-    <section class="block" id="resources">
+    <section class="block alt" id="resources">
       <div class="wrap">
         <div class="sec-head">
           <div class="sec-tag">Runbooks &amp; Specs</div>
