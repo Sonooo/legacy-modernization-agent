@@ -1,0 +1,4 @@
+recursive-include modernize_cli/runtime *
+recursive-include modernize_dashboard index.html style.css app.js
+include LICENSE README.md CHANGELOG.md
+global-exclude __pycache__ *.py[cod]

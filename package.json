@@ -1,6 +1,6 @@
 {
   "name": "legacy-modernization-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local-first legacy code and database modernization CLI with human-in-the-loop approvals, incremental CDC, parity checks, and operations dashboard.",
   "license": "MIT",
   "homepage": "https://sonooo.github.io/legacy-modernization-agent/",

@@ -9,6 +9,7 @@ modernized/
 dist/
 build/
 *.egg-info/
+modernize_cli/
 CONTEXT.md
 HANDOFF.md
 ANTIGRAVITY-START.md

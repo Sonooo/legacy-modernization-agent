@@ -27,6 +27,8 @@ const usage = 'modernize ' + pkg.version + '  |  Run from your project directory
   '  audit                Inspect a configured application\n' +
   '  parity               Compare scenarios against a build\n' +
   '  validate             Evaluate coverage and release checks\n' +
+  '  review ...           Guided business review (list, show, answer, map, deprecate, approve)\n' +
+  '  governance ...       SBOM, manifest signing, verification, redacted audit export & retention\n' +
   '  status               Show the latest release decision\n\n' +
   'Use --project DIR to select a workspace, or --config FILE for a custom profile.\n' +
   'Use modernize run --help for lifecycle flags. Exit 2 means approval pending on a valid run.';
@@ -118,14 +120,16 @@ async function main(argv) {
     return;
   }
   const scripts = new Map([['run','run_lifecycle'],['resume','run_lifecycle'],['verify','run_lifecycle'],
-    ['audit','application'],['parity','parity_runner'],['validate','coverage_gate']]);
+    ['audit','application'],['parity','parity_runner'],['validate','coverage_gate'],
+    ['review','business_review'],['governance','governance']]);
   const setup = cmd === 'setup' || cmd === 'doctor';
   if (!setup && !scripts.has(cmd) && !['workspace','history','config','status'].includes(cmd))
     throw Error('Unknown command. Try modernize --help');
   if (setup && args.length && !(cmd === 'setup' && args.length === 1 && args[0] === '--browser'))
     throw Error('Usage: modernize doctor | setup [--browser]');
   const help = args.includes('--help') || args.includes('-h');
-  const ws = setup || (scripts.has(cmd) && help) ? null : workspace.discover(args,project,
+  const noWorkspace = setup || cmd === 'governance' || (scripts.has(cmd) && help);
+  const ws = noWorkspace ? null : workspace.discover(args,project,
     cmd === 'config' && args[0] === 'set' && args[1] === 'output.outputs_dir');
   if (cmd === 'workspace') return console.log(JSON.stringify({...ws.identity,outputs:ws.outputs},null,2));
   if (cmd === 'config') return workspace.configCommand(ws,args);
@@ -139,7 +143,8 @@ async function main(argv) {
   if (cmd === 'verify' && !/^[a-f0-9]{32}$/.test(args[0])) throw Error('Usage: modernize verify RUN_ID');
   if (cmd === 'resume') args.unshift('--resume');
   if (cmd === 'verify') args.unshift('--verify-run');
-  if (ws) args.push('--config',ws.file);
+  if (cmd === 'review' && ws && !args.includes('--config')) args.unshift('--config',ws.file);
+  else if (ws && cmd !== 'review') args.push('--config',ws.file);
   const python = interpreter();
   const env = {...process.env, PYTHONUTF8:'1', PYTHONDONTWRITEBYTECODE:'1', PYTHONNOUSERSITE:'1'};
   delete env.PYTHONPATH;

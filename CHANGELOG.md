@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.2.0] - 2027-01-01
+
+### Added
+- **Full npm ↔ Python/pip CLI parity:** Added `modernize_cli` (`modernize` entry point + `python -m modernize_cli`) and `packaging/stage_python_runtime.py` so `legacy-modernization-dashboard` ships the full engine under `modernize_cli/runtime/` without polluting top-level `site-packages`.
+- **18 matching CLI commands across both packages:** Added `review` (P15 guided business review) and `governance` (P18 SBOM, signing, verification, redacted audit export & retention) to `bin/modernize.cjs` and `modernize_cli/cli.py`.
+- **`modernize setup --node-deps`:** Opt-in installation of pinned Node DB/AST/E2E dependencies into `~/.modernize/node` for pip installs (pure-Python lifecycle, review, governance, dashboard, `init --example`, and `status` work with zero Node deps).
+- Added `tests/test_python_cli_parity.py` and updated `.github/workflows/publish.yml` and `.github/workflows/release-matrix.yml` to stage `modernize_cli/runtime/` before wheel/sdist builds.
+
 ## [0.1.1] - 2027-01-01
 
 ### Fixed

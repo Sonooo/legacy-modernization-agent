@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "legacy-modernization-dashboard"
-version = "0.1.1"
-description = "Local progress and operations dashboard for Legacy Modernization Agent workspaces"
+version = "0.2.0"
+description = "Full Legacy Modernization Agent CLI and workspace dashboard (feature parity with npm CLI)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -36,10 +36,13 @@ Issues = "https://github.com/Sonooo/legacy-modernization-agent/issues"
 Changelog = "https://github.com/Sonooo/legacy-modernization-agent/blob/main/CHANGELOG.md"
 
 [project.scripts]
+modernize = "modernize_cli.cli:main"
 modernize-dashboard = "modernize_dashboard.server:main"
 
 [tool.setuptools]
-packages = ["modernize_dashboard"]
+packages = ["modernize_dashboard", "modernize_cli"]
+include-package-data = true
 
 [tool.setuptools.package-data]
 modernize_dashboard = ["index.html", "style.css", "app.js"]
+modernize_cli = ["runtime/**/*", "runtime/*"]

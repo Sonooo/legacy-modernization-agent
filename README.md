@@ -22,19 +22,23 @@ npm install -g legacy-modernization-agent
 modernize doctor && mkdir order-demo && cd order-demo
 modernize init --example && modernize run
 
-# Option B: Standalone dashboard from PyPI (Python 3.10+, zero dependencies)
+# Option B: Full CLI + dashboard from PyPI (Python 3.10+, feature parity with npm)
 pip install legacy-modernization-dashboard
+modernize doctor && modernize init --example && modernize run
+modernize setup --node-deps   # optional: enables DB drivers, JS AST & Playwright E2E
 modernize-dashboard --project ./order-demo --port 8765 --no-open
 
 # Option C: Offline bundled-Python CLI from GitHub Releases
-# https://github.com/Sonooo/legacy-modernization-agent/releases/tag/v0.1.0
-npm install -g --offline --ignore-scripts ./legacy-modernization-agent-<os>-<arch>-0.1.0.tgz
+# https://github.com/Sonooo/legacy-modernization-agent/releases
+npm install -g --offline --ignore-scripts ./legacy-modernization-agent-<os>-<arch>-0.2.0.tgz
 
 # Option D: From source checkout
 python -m venv .venv && .\.venv\Scripts\Activate.ps1
 python -m pip install pytest build && npm ci
 npm test && python -m pytest -q
 ```
+
+Both `legacy-modernization-agent` (npm) and `legacy-modernization-dashboard` (PyPI) expose the exact same 18 `modernize` commands (`scan`, `init`, `data`, `dashboard`, `workspace`, `config`, `history`, `setup`, `doctor`, `run`, `resume`, `verify`, `audit`, `parity`, `validate`, `review`, `governance`, `status`) plus `modernize-dashboard`.
 
 ## Capabilities (P0–P19)
 

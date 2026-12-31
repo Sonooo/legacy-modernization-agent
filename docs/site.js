@@ -119,10 +119,12 @@ modernize run`,
     note: 'Live on npm (v0.1.0). Or grab a bundled-Python offline tarball from GitHub Releases v0.1.1.'
   },
   pip: {
-    cmd: `# Install live from PyPI (Python 3.10+, zero deps)
+    cmd: `# Full CLI + dashboard from PyPI (parity with npm)
 pip install legacy-modernization-dashboard
-modernize-dashboard --project ./your-workspace --port 8765`,
-    note: 'Live on PyPI (v0.1.1). Read-only by default; add --enable-operations for RBAC ops controls.'
+modernize doctor && modernize init --example && modernize run
+modernize setup --node-deps  # optional: DB/AST/E2E
+modernize-dashboard --project ./order-demo --port 8765`,
+    note: 'Includes all 18 `modernize` commands + standalone dashboard. Zero Python runtime deps.'
   },
   source: {
     cmd: `git clone https://github.com/Sonooo/legacy-modernization-agent.git
@@ -142,9 +144,9 @@ const WALKTHROUGHS = {
     { title: 'Approve after client review & verify release', desc: 'Records the SHA-256 plan fingerprint, generates TypeScript/Python code, runs parity + COV checks, and archives evidence.', cmd: 'modernize run --approve --by "Client Approver"\nmodernize verify <RUN_ID>' }
   ],
   pip: [
-    { title: 'Install the standalone dashboard from PyPI', desc: 'Pure Python 3.10+ package with zero third-party runtime dependencies.', cmd: 'pip install legacy-modernization-dashboard\nmodernize-dashboard --help' },
-    { title: 'Open a workspace in read-only monitoring mode', desc: 'Serves locally on 127.0.0.1 without executing project code. Auto-refreshes every 4 seconds across Overview, Data migrations, and Business review tabs.', cmd: 'modernize-dashboard --project ./order-demo --port 8765 --no-open' },
-    { title: 'Optional: enable authenticated operations mode', desc: 'Adds RBAC login, CSRF protection, SSE streaming (/api/events), failure filtering, redacted evidence exports, and idempotent pause/resume/retry.', cmd: 'set MODERNIZE_OPERATOR_TOKENS=[{"name":"ops","role":"operator","token":"<secret>"}]\nmodernize-dashboard --project ./order-demo --enable-operations --port 8765' }
+    { title: 'Install the full CLI & dashboard from PyPI', desc: 'Zero third-party Python runtime dependencies; ships all 18 `modernize` commands plus `modernize-dashboard` inside `modernize_cli/runtime/`.', cmd: 'pip install legacy-modernization-dashboard\nmodernize doctor\nmodernize-dashboard --help' },
+    { title: 'Run the lifecycle, review & governance natively', desc: 'Pure-Python commands (init --example, run, resume, verify, audit, parity, validate, review, governance, status, dashboard) work with zero Node.js required.', cmd: 'mkdir order-demo && cd order-demo\nmodernize init --example && modernize run\nmodernize review list && modernize governance sbom' },
+    { title: 'Enable DB drivers, JS AST & Playwright (optional)', desc: 'Install pinned Node dependencies into ~/.modernize/node to unlock scan, wizard, data migration/CDC, and E2E checks.', cmd: 'modernize setup --node-deps\nmodernize scan ./legacy --json\nmodernize-dashboard --project ./order-demo --port 8765' }
   ],
   mern: [
     { title: 'Scan existing JS/TS/MERN repositories', desc: 'Static AST discovery classifies Express routes, Mongoose schemas, and React client calls without executing legacy code.', cmd: 'modernize scan ./legacy --json\nmodernize init' },
