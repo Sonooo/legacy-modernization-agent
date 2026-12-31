@@ -1,0 +1,66 @@
+{
+  "engine_types": {
+    "postgres": {
+      "decimal": "NUMERIC",
+      "text": "TEXT",
+      "timestamp": "TIMESTAMPTZ",
+      "integer": "BIGINT",
+      "unsupported": "GEOMETRY"
+    },
+    "sqlserver": {
+      "decimal": "DECIMAL",
+      "text": "NVARCHAR",
+      "timestamp": "DATETIMEOFFSET",
+      "integer": "BIGINT",
+      "unsupported": "HIERARCHYID"
+    },
+    "mysql": {
+      "decimal": "DECIMAL",
+      "text": "VARCHAR",
+      "timestamp": "TIMESTAMP",
+      "integer": "BIGINT",
+      "unsupported": "ENUM"
+    }
+  },
+  "precision": {
+    "value": "99999999999999999999.123456"
+  },
+  "unicode": {
+    "value": "Café 日本語 🚀"
+  },
+  "timezone": {
+    "valid": "2026-12-31T18:45:00.123Z",
+    "invalid_unzoned": "2026-12-31 18:45:00"
+  },
+  "composite_keys": {
+    "keys": ["tenant_id", "order_id"],
+    "rows": [
+      {"tenant_id": "t1", "order_id": "100", "total": "10.00"},
+      {"tenant_id": "t1", "order_id": "101", "total": "25.50"},
+      {"tenant_id": "t2", "order_id": "100", "total": "99.95"}
+    ]
+  },
+  "cycle_catalog": {
+    "objects": [
+      {
+        "name": "A",
+        "columns": [{"name": "ID", "type": "BIGINT"}],
+        "keys": [
+          {"kind": "primary", "columns": ["ID"]},
+          {"kind": "foreign", "columns": ["ID"], "reference": "B"}
+        ]
+      },
+      {
+        "name": "B",
+        "columns": [{"name": "ID", "type": "BIGINT"}],
+        "keys": [
+          {"kind": "primary", "columns": ["ID"]},
+          {"kind": "foreign", "columns": ["ID"], "reference": "A"}
+        ]
+      }
+    ]
+  },
+  "invalid": {
+    "decimal": "not-a-number"
+  }
+}

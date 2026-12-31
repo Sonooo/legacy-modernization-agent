@@ -84,7 +84,9 @@ async function api(target, scenario, path, runtime) {
 
 async function workflow(target, scenario, path, executablePath, runtime) {
   const {chromium} = require('playwright-core');
-  const browser = await chromium.launch(executablePath ? {executablePath} : {channel: 'chrome'});
+  const cached = chromium.executablePath();
+  const binary = executablePath || (fs.existsSync(cached) && cached);
+  const browser = await chromium.launch(binary ? {executablePath: binary} : {channel: 'chrome'});
   try {
     const page = await browser.newPage({serviceWorkers: 'block'});
     page.setDefaultTimeout(5000);

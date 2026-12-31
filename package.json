@@ -1,9 +1,68 @@
 {
   "name": "legacy-modernization-agent",
-  "private": true,
-  "devDependencies": {
+  "version": "0.1.0",
+  "description": "Local-first legacy code and database modernization CLI with human-in-the-loop approvals, incremental CDC, parity checks, and operations dashboard.",
+  "license": "MIT",
+  "homepage": "https://sonooo.github.io/legacy-modernization-agent/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sonooo/legacy-modernization-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sonooo/legacy-modernization-agent/issues"
+  },
+  "keywords": [
+    "legacy-modernization",
+    "migration",
+    "cobol",
+    "sql",
+    "mern",
+    "cdc",
+    "oracle",
+    "postgresql",
+    "mongodb",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "modernize": "bin/modernize.cjs"
+  },
+  "files": [
+    "bin/",
+    "agents/",
+    "core/",
+    "scripts/",
+    "modernize_dashboard/",
+    "examples/",
+    "tests/fixtures/order_validation.json",
+    "docs/end-to-end.md",
+    "docs/migration-planning.md",
+    "docs/oracle-postgres.md",
+    "docs/relational-mongodb.md",
+    "docs/roadmap.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/*.pyo"
+  ],
+  "scripts": {
+    "test": "node --test packaging/onboarding.test.cjs packaging/workspace.test.cjs packaging/database.test.cjs packaging/migration.test.cjs packaging/load.test.cjs packaging/mongo-load.test.cjs packaging/sync.test.cjs",
+    "pack:cli": "node packaging/pack.cjs",
+    "test:package": "node --test packaging/installed.test.cjs"
+  },
+  "dependencies": {
     "mongodb": "6.20.0",
+    "oracledb": "6.10.0",
+    "pg": "8.23.1",
     "playwright-core": "1.55.0",
     "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "mongodb-memory-server-core": "10.2.3"
   }
 }

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modernize · Workspace</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+<strong class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5848e6"/><path d="M8 25V12l10 10 10-10v13M14 10l4 4 4-4" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="3"/></svg>Modernize</strong>
+<span id="project"></span>
+<span id="live" role="status">Connecting</span><button id="refresh" title="Refresh data" aria-label="Refresh data">↻</button>
+</div></header>
+<main class="wrap">
+<nav role="tablist" aria-label="Views">
+<button role="tab" aria-selected="true" aria-pressed="true" id="overview">Overview</button>
+<button role="tab" aria-selected="false" aria-pressed="false" id="data">Data migrations</button>
+<button role="tab" aria-selected="false" aria-pressed="false" id="review">Business review</button>
+</nav>
+<p role="alert" id="error" hidden>Refresh failed. Check the dashboard server and workspace. Displayed results may be out of date.</p>
+<section id="application" role="tabpanel" aria-labelledby="overview">
+<div class="line heading"><h1>Modernization overview</h1><select aria-label="Select lifecycle run" id="runs"><option value="">Latest run</option></select></div>
+<section class="hero">
+<svg viewBox="0 0 170 170" class="ring" role="img" aria-label="Lifecycle completion">
+<circle cx="85" cy="85" r="73"/><circle id="meter" cx="85" cy="85" r="73" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 85 85)"/>
+<text x="85" y="91" id="percent">—</text><text x="85" y="114" id="unit">COMPLETE</text></svg>
+<div class="summary">
+<div class="statusline"><span id="status">Loading</span><span id="runId"></span></div>
+<h2 id="headline">Reading workspace</h2><p id="next"></p>
+<div id="segments"></div><div class="line"><span id="progress"></span><span id="prior"></span></div>
+</div>
+</section>
+<div class="metrics">
+<article><span>Business rules</span><b id="rules">—</b><small>Extracted from source</small></article>
+<article><span>Open questions</span><b id="questions">—</b><small>Awaiting business review</small></article>
+<article><span>Behavioral parity</span><b id="parity">—</b><small id="cases">No comparison yet</small></article>
+</div>
+<div class="panels">
+<article><div class="line"><h2>Lifecycle stages</h2><small id="stageCount"></small></div><ol id="stages"></ol></article>
+<article><div class="line"><h2>Release checks</h2><small id="checkCount"></small></div><div id="checks"></div></article>
+</div>
+<p class="note">Each passed or reused stage counts once. Stage completion and the final release decision are tracked separately.</p>
+</section>
+<section id="database" role="tabpanel" aria-labelledby="data" hidden>
+<div class="line heading"><h1>Data migrations</h1><small id="opsMode">Read-only monitoring</small></div>
+<div id="opsAuth" class="ops-bar" hidden>
+<form id="loginForm" class="line">
+<label for="opToken">Operator token</label>
+<input id="opToken" type="password" autocomplete="off" placeholder="Enter operator token">
+<button type="submit" class="action primary">Sign in</button>
+</form>
+<div id="sessionBar" class="line" hidden><span id="operatorLabel"></span><button type="button" id="logoutBtn" class="action">Sign out</button></div>
+<p id="opsMsg" role="status"></p>
+</div>
+<div id="jobs"></div>
+</section>
+<section id="reviewPanel" role="tabpanel" aria-labelledby="review" hidden>
+<div class="line heading"><h1>Business review</h1><input id="reviewQuery" type="search" aria-label="Filter rules and questions" placeholder="Search rules or questions…"></div>
+<article><div id="reviewList"></div></article>
+</section>
+<footer class="line"><span id="footerMode">Read-only workspace</span><span id="updated"></span></footer>
+</main></body></html>

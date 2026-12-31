@@ -1,8 +1,221 @@
 # Legacy Modernization AI Agent
 
-Turn legacy source files and SQL scripts into a reviewable modernization plan, then generate or adopt an implementation and check its behavior. The tool runs locally. A reviewer decides how to handle each rule, and a client approves the plan before the build starts.
+[![Documentation](https://img.shields.io/badge/Docs-GitHub%20Pages-5546d9)](https://sonooo.github.io/legacy-modernization-agent/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0a8f6f.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933.svg)](https://nodejs.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](https://www.python.org/)
+[![Status](https://img.shields.io/badge/Phases-P0--P19%20Complete-0a8f6f.svg)](docs/roadmap.md)
 
-[Workflow](#how-a-run-works) · [Architecture](#system-architecture) · [First run](#walkthrough-from-source-to-release-report) · [Application modes](#full-stack-generation-and-adoption) · [Release evidence](#run-history-and-release-decisions) · [Troubleshooting](#troubleshooting)
+Turn legacy source files and SQL scripts into a reviewable modernization plan, enhance UI/UX and architecture without changing business logic, migrate databases with incremental CDC, and verify every claim with archived SHA-256 evidence. The tool runs locally. A reviewer decides how to handle each rule, and a client approves the exact plan fingerprint before the build starts.
+
+**[Interactive Documentation &amp; Lifecycle Visualizer →](https://sonooo.github.io/legacy-modernization-agent/)**
+
+[Quick start](#quick-start) · [Lifecycle](#how-a-run-works) · [Features (P0–P19)](#capabilities-p0-p19) · [Dashboard](#open-the-progress-dashboard) · [Databases &amp; Oracle CDC](#database-verification-and-oracle-cdc) · [Architecture](#system-architecture) · [Walkthrough](#walkthrough-from-source-to-release-report) · [Publishing](#publishing-npm-and-pypi-packages) · [Troubleshooting](#troubleshooting)
+
+## Quick start
+
+```bash
+# Option A: Bundled npm CLI (includes CPython 3.13 + Node deps, no system Python needed)
+npm install -g --offline --ignore-scripts ./dist/legacy-modernization-agent-win32-x64-0.1.0.tgz
+modernize doctor && mkdir order-demo && cd order-demo
+modernize init --example && modernize run
+
+# Option B: Standalone pip dashboard (Python 3.10+, zero dependencies)
+python -m pip install ./dist/legacy_modernization_dashboard-0.1.0-py3-none-any.whl
+modernize-dashboard --project ./order-demo --port 8765 --no-open
+
+# Option C: From source checkout
+python -m venv .venv && .\.venv\Scripts\Activate.ps1
+python -m pip install pytest build && npm ci
+npm test && python -m pytest -q
+```
+
+## Capabilities (P0–P19)
+
+| Phases | Capability | Key Modules |
+| --- | --- | --- |
+| P0–P6 | Static AST & rule extraction (COBOL, SQL, JS/TS/JSX, MERN), workflow graphs & v3 provenance | `core/parser.py`, `core/javascript_ast.cjs`, `core/workflows.py` |
+| P7–P11 | Service generation (NestJS/Node, FastAPI/Python), NestJS + Next.js adoption/generation & paired E2E checks | `core/generation.py`, `core/fullstack.py`, `core/end_to_end.cjs` |
+| P12–P13 | Read-only DB discovery, profiling, exact-decimal planning, Flashback `AS OF SCN` / PG staging & MongoDB replica-set loads | `core/database.cjs`, `core/migration.cjs`, `core/staging.cjs`, `core/mongo-stage.cjs`, `core/oracle-load.cjs` |
+| P14 | Incremental CDC sync (PG logical `test_decoding`, hardened Oracle LogMiner/GoldenGate/Flashback, dedup, PK changes, Mongo rebuilds) | `core/incremental.cjs`, `core/postgres-cdc.cjs` |
+| P15 | Guided business review with search/filters, conflict checks, provenance & plan-fingerprint approval invalidation | `core/business_review.py`, `scripts/business_review.py` |
+| P16 | Read-only workspace dashboard & opt-in `--enable-operations` RBAC/CSRF control plane with SSE, pause/resume/retry & evidence export | `modernize_dashboard/server.py`, `modernize_dashboard/operations.py` |
+| P17 | Cutover checklists, shadow traffic thresholds, pre-write vs post-write reverse-sync rollback & signed drill evidence | `core/cutover.py` |
+| P18 | Cross-platform release matrix, HMAC-SHA256 manifests, SBOM, secret URI refs & offline upgrade/downgrade verification | `core/governance.py`, `scripts/governance.py`, `.github/workflows/release-matrix.yml` |
+| P19 | Adapter contracts & conformance fixtures (`MySqlAdapter`, `SqlServerAdapter`, analysis vs codegen separation) | `core/adapters.py`, `tests/conformance/adapter_conformance.json` |
+
+## Open the progress dashboard
+
+![Modernize dashboard overview](docs/assets/dashboard-overview.png)
+
+| Data migrations | Business review |
+| :---: | :---: |
+| ![Data migrations tab](docs/assets/dashboard-migrations.png) | ![Business review tab](docs/assets/dashboard-review.png) |
+
+Run either command from a configured workspace. Both packages serve the same read-only local interface. The npm CLI includes the modernization engine. The pip package is a standalone viewer for existing workspaces and requires Python 3.10+.
+
+| Installation | Launch command |
+| --- | --- |
+| Installed npm CLI | `modernize dashboard` |
+| pip from this checkout with `python -m pip install .` | `modernize-dashboard` |
+| Python wheel installed with `python -m pip install dist/legacy_modernization_dashboard-0.1.0-py3-none-any.whl` | `python -m modernize_dashboard` |
+
+The dashboard opens a browser on 127.0.0.1. Use `--no-open --port 8765` to choose a fixed port and open the printed URL yourself. Press Ctrl+C to stop it. Example for a custom workspace:
+
+```bash
+modernize dashboard --project ./shop --config project.config.mern.json
+modernize-dashboard --project ./shop --config project.config.mern.json
+```
+
+Choose one launcher. Run the migration CLI in another terminal. The visible dashboard refreshes every four seconds. Use the selector for archived attempts and **Data migrations** for staging jobs across the workspace.
+
+- Lifecycle percentage is the number of passed or reused stages divided by nine, rounded to the nearest percent. A first approval pause normally shows 56%. A blocked run can still have completed stages. Check the release decision separately.
+- Parity percentage measures matching scenarios. Reports without stage history show parity and available checks without inventing lifecycle progress.
+- Database cards show batches, loaded records and reconciled tables or collections. New MongoDB runs show a progress bar once the expected root document count is available. PostgreSQL runs show committed counts without estimating a total.
+- The server reads status data locally without executing project code. Keep it on a trusted computer. The interface does not require login and does not expose file browsing or write controls.
+
+See the [next phases and implementation checklist](docs/roadmap.md).
+
+## Install the npm CLI
+
+Use Node.js 24, npm and the system `tar` command. Install a trusted tarball for your OS and CPU. The CLI includes CPython 3.13.18 and its Node dependencies. No system Python or pip installation is needed for the CLI. The following example uses the Windows x64 build.
+
+```bash
+npm install -g --offline --ignore-scripts ./dist/legacy-modernization-agent-win32-x64-0.1.0.tgz
+modernize doctor
+mkdir order-demo
+cd order-demo
+modernize init --example
+modernize run
+modernize status
+```
+
+Expect a pause for review. Follow steps 3–5 of the walkthrough below. Replace `python scripts/run_lifecycle.py` with `modernize run` when using the installed CLI.
+
+### Set up your own project
+
+From the project directory, run the following commands in order.
+
+```bash
+modernize scan
+modernize init
+modernize run
+```
+
+1. **Inspect the scan.** File extensions indicate languages. Dependencies in package.json suggest frameworks and databases. Detection never executes project modules. Use `modernize scan ./legacy --json` for machine-readable results. Database detection does not connect to or migrate data.
+2. **Choose the source directory.** Press Enter to accept a default. Select a focused source tree, especially for mixed-language repositories. The wizard skips hidden files, dependency and common output directories during discovery. Review sensitive paths before running the lifecycle.
+3. **Confirm or correct the detected language.** COBOL and SQL use service generation. For JavaScript, TypeScript or MERN, select an existing NestJS and Next.js workspace with backend and frontend directories, or generate a local CRUD application. For generation supply a resource such as `Product` and fields such as `name:String,stock:Number`. Add further resources to the configuration before approval.
+4. **Review the output and fixture paths.** Supply a dedicated application directory outside the legacy source. Review the JSON preview and type `y` to save. Enter declines by default. Type `:quit` at any prompt to cancel.
+5. **Generate the plan.** Review the resulting rules and questions before approval. For application releases configure [paired test targets](docs/end-to-end.md).
+
+Running `modernize` in an unconfigured interactive terminal also opens setup. Existing configurations are preserved. Use `modernize init --defaults` for a starter configuration without questions. Piped `init` retains this behavior unless you pass `--wizard`.
+
+| Command | Purpose |
+| --- | --- |
+| `modernize --help` | List commands. Use `modernize run --help` for lifecycle options. |
+| `modernize doctor` | Verify the packaged interpreter and resolve Node dependencies. |
+| `modernize audit --config project.config.mern.json` | Inspect an application using your own MERN configuration. |
+| `modernize resume` | Resume the latest run, retaining approval and evidence checks. |
+| `modernize verify RUN_ID` | Check the integrity of an archived run. |
+| `modernize parity --old examples --new outputs/code/antigravity` | Repeat fixture comparisons. |
+| `modernize validate` | Evaluate coverage using existing evidence. |
+| `modernize status --config project.config.json` | Print the latest decision and report path. |
+
+The first engine command verifies the embedded archive against the pinned SHA-256 digest and extracts it to `~/.modernize/runtimes/<digest>`. Later commands reuse the private interpreter. Chrome, application dependencies and test databases remain separate prerequisites for application checks. Only run trusted configurations and generated code.
+
+### Manage workspaces and dependencies
+
+Run these commands with the installed CLI. Setup prepares the bundled Python runtime, checks the pinned Node modules and tests Python SSL and SQLite imports. It leaves the project's npm dependencies alone.
+
+```bash
+modernize setup
+modernize workspace
+modernize config check
+modernize history
+```
+
+For browser tests, use installed Chrome or run `modernize setup --browser` to download Chromium into the Playwright cache. An explicit `parity.end_to_end.executable` takes priority, followed by cached Chromium and then Chrome. Browser installation requires network access.
+
+**Choose a project.** Workspace commands look for the nearest `project.config.json` starting in the working directory and stop at a Git boundary. Run `modernize workspace` to see the resolved project, configuration and output locations. Use `--project DIR` for a specific root. Explicit `--config FILE` paths and their relative settings use the selected working directory, preserving existing CLI behavior.
+
+```bash
+modernize --project ../orders workspace
+modernize --project ../orders run --config migration.json
+modernize --project ../orders history --config migration.json --json
+```
+
+**Change configuration.** Inspect the settings locally with `modernize config show`. Common credential fields are masked, but custom fields can still contain sensitive data. Use `config set` for a single supported setting. Source path lists take a JSON array. Use the JSON file for advanced settings.
+
+```bash
+modernize config set target.backend FastAPI
+modernize config set legacy.source_paths '["./legacy"]'
+modernize config check
+```
+
+Review changes before approving a new plan. Each configuration needs a dedicated output directory. On its first write the CLI records the project and configuration paths in `<outputs>/.modernize.json`. Choose a fresh directory with `modernize config set output.outputs_dir outputs-orders` when switching projects. This changes where future runs go. Prior archives stay in place.
+
+**Review history.** Use `modernize history RUN_ID` for stage outcomes and resume ancestry. Use `modernize verify RUN_ID` to check archived hashes. History reads manifests and flags changes to configuration bytes. It does not certify the current source or build. `modernize resume RUN_ID` creates a new attempt.
+
+The npm CLI locks the configuration and output directory during writes. After an interruption, check the PID in the reported lock file and ensure the engine has stopped before removing a stale lock. Direct Python scripts bypass these CLI locks. Avoid running them concurrently on the same project.
+
+### Assess a database before migration
+
+Use `modernize data` to inspect Oracle, PostgreSQL and MongoDB independently of application generation. Run this only against a database you are authorized to read. Use a dedicated read-only account. Supply credentials through your environment or secret manager. Keep them out of configuration, shell history and version control.
+
+Add the following section to your project configuration. For a database-only workspace, save the entire example as `project.config.json` in a separate directory. Configure only the sources you need.
+
+```json
+{
+  "output": {"outputs_dir": "./outputs"},
+  "data": {
+    "sources": {
+      "orders": {"engine": "oracle", "schema": "ORDERS", "env": "ORDERS_ORACLE"},
+      "warehouse": {"engine": "postgres", "schema": "public", "env": "WAREHOUSE_URL"},
+      "catalog": {"engine": "mongodb", "database": "catalog", "env": "CATALOG_URL"}
+    }
+  }
+}
+```
+
+The Oracle variable holds a JSON object with string fields `user`, `password` and `connectString` (for example `host:1521/service`). Use the exact catalog spelling of the Oracle schema. The bundled Oracle driver uses Thin mode. PostgreSQL expects a PostgreSQL connection URI with a hostname and MongoDB expects a MongoDB URI. Use the connection and TLS settings approved for your deployment.
+
+```bash
+modernize data check --source orders
+modernize data inspect --source orders
+modernize data profile --source warehouse --sample 200
+modernize data assess --source orders --target postgres
+modernize data assess --source catalog --target postgres --json
+```
+
+- **check** opens a connection, runs a probe and disconnects. It does not certify schema access.
+- **inspect** lists accessible relational objects, columns, keys, indexes and selected programmable objects. MongoDB discovery reads documents to infer top-level field names and types.
+- **profile** adds sample counts, missing and null values, blanks, distinct non-null values and maximum string lengths. The default is 100 rows per table or collection, with a permitted range of 1–1,000. The tool requests one extra record to detect truncation. Samples are unordered and may miss rare issues. Views and selected complex SQL types are skipped.
+- **assess** profiles the source and flags migration risks for the selected target engine (`oracle`, `postgres` or `mongodb`). It does not connect to the target, copy data or authorize cutover. **BLOCK** exits 1 for issues such as missing stable keys or no accessible tables. **REVIEW** flags mapping and sampling limitations. **READY_FOR_PLANNING** means no configured checks raised findings. Both exit 0. Connection or configuration errors exit 1.
+
+Use `--json` for automation. Apart from connection checks, successful operations save a separate JSON file under `<outputs_dir>/data/`, including blocked assessments. Reports contain schema names, sample statistics and a configuration hash. Treat these as sensitive metadata. Row values and connection strings are omitted. Database reports are separate from application release history.
+
+### Plan schema and data conversion
+
+Run `modernize data plan --report REPORT_ID --target postgres` with a saved report, or use `--source orders` for a fresh profile. Review the generated field mappings, relationships, load order and staging schema. See [Migration planning](docs/migration-planning.md) for mapping overrides, MongoDB validators, blocked plans and synthetic row previews.
+
+### Rehearse an Oracle-to-PostgreSQL migration
+
+After reviewing a migration plan, use `modernize data migrate` to load a new staging schema. `modernize data resume` continues from transactional batch checkpoints. `modernize data verify` compares staged rows with the Oracle snapshot. `modernize data rollback` removes the run's staging objects. Read the [staging runbook](docs/oracle-postgres.md) for permissions, confirmation flags, unsupported data types and recovery limits before executing.
+
+### Rehearse a migration into MongoDB
+
+Plan with `modernize data plan --source shop --target mongodb --mapping mapping.json`. Choose references or bounded embedded relationships. The loader supports PostgreSQL and Oracle sources, transactional MongoDB bulk writes, checkpoint recovery and BSON reconciliation. See the [MongoDB staging runbook](docs/relational-mongodb.md) for setup, mapping examples, commands and rollback limits.
+
+### Build a distributable from source
+
+```bash
+npm ci
+npm test
+npm run pack:cli
+npm run test:package
+```
+
+The build targets the current OS and CPU. It downloads a pinned [Python standalone build](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215) to `dist/` on first use and stages production dependencies from the npm lockfile. Distribute only the resulting `.tgz`. The repository package is private and no registry publication is required. Runtime pins cover x64 and arm64 Windows, macOS and glibc Linux. Validate each target on its own host before distribution. The installed-package test uses a disposable workspace and synthetic approvals.
 
 ## Choose a starting point
 
@@ -96,7 +309,7 @@ The Python CLI coordinates the agents through files under `output.outputs_dir`. 
 
 ## Walkthrough from source to release report
 
-### 1. Set up the environment
+### 1. Set up the development environment (source checkout only)
 
 Run commands from the repository root. Use Python 3.10+, Node.js 24 and npm. Install Chrome for browser tests. The full test suite builds temporary applications and can require network access for npm packages.
 
@@ -322,9 +535,38 @@ For a regression check without granting approval to a real project, run the isol
 python -m pytest -q tests/test_generation.py tests/test_end_to_end.py
 ```
 
+## Database verification and Oracle CDC
+
+All live checks ran against disposable loopback Docker containers (zero production databases touched):
+
+| Engine | Image | Result | Verified Capabilities |
+| --- | --- | --- | --- |
+| PostgreSQL 17 | `postgres:17-alpine` | PASS | Discovery, snapshot cursor, staging, live `wal_level=logical` + `test_decoding` CDC (schema filter, quote unescape, `TIMESTAMPTZ`, PK-only `UPDATE`/`DELETE`), replay dedup & reconciliation. |
+| Oracle AI Database 26ai Free (`23.26.4.0.0`) | `gvenzl/oracle-free:23-slim-faststart` | PASS | Discovery (incl. sequence), planning, Flashback `AS OF SCN` isolation, UTC conversion, 22-digit `NUMBER(22,2)`, Unicode, batch paging, verify, rollback & capability preflight. |
+| MySQL 8.4 | `mysql:8.4` | PASS | `MySqlAdapter` catalog, `DECIMAL(26,6)`, `utf8mb4`, `TIMESTAMP(3)`, composite PK, FK cycle & `ENUM` diagnostic. |
+| SQL Server 2022 | `mcr.microsoft.com/mssql/server:2022-latest` | PASS | `SqlServerAdapter` catalog, `DECIMAL(26,6)`, `NVARCHAR`, `DATETIMEOFFSET(3)`, composite PK, FK cycle, `HIERARCHYID` diagnostic & resumable verify. |
+| MongoDB 7.0.14 | Loopback Replica Set | PASS | Transactional bulk writes, embedded parent rebuild on move/re-key/delete, BSON precision, validators & orphan rejection. |
+
+Oracle Free defaults to `NOARCHIVELOG`, no supplemental logging, and `undo_retention=900`s. To prepare for licensed `ARCHIVELOG` Oracle instances without local installation, `core/postgres-cdc.cjs` includes `parseOracleMajorVersion`, `compareScn`, `classifyOracleCdcError` (`ORA-01555`, `ORA-01291`, `ORA-01466`, `ORA-01031`, `ORA-03113`), `ORACLE_CAPABILITY_SQL`, `probeOracleCapabilities`, `buildLogMinerRangeSql`, `parseOracleLogMinerRow`, and `collectOracleLogMinerChanges` (`CSF=1` continuation merging, `ROWID` stripping, rollback discard, foreign schema filtering, DDL drift detection, and PDB/CDB/supplemental-logging/GoldenGate/Flashback validation).
+
+## Publishing npm and PyPI packages
+
+Both packages include production metadata (`LICENSE`, `CHANGELOG.md`, repository/docs URLs, explicit file allowlists) and automated GitHub Actions workflows:
+
+- **GitHub Pages Docs:** `.github/workflows/pages.yml` deploys `docs/` automatically on pushes to `main`.
+- **Cross-Platform Matrix:** `.github/workflows/release-matrix.yml` builds and tests Windows, Linux, and macOS artifacts on tags `v*`.
+- **Publish Workflow:** `.github/workflows/publish.yml` builds Python wheels + sdists (`twine check`) and npm tarballs, creates GitHub Releases on `v*` tags, and publishes when enabled:
+  - **PyPI (`legacy-modernization-dashboard`):** Configure PyPI Trusted Publishing for this repo and set repository variable `ENABLE_PYPI_PUBLISH=true`, or run locally with `python -m build && python -m twine upload dist/legacy_modernization_dashboard-*.whl dist/legacy_modernization_dashboard-*.tar.gz`.
+  - **npm (`legacy-modernization-agent`):** Authenticate (`npm login`) or add `NPM_TOKEN` secret + set repository variable `ENABLE_NPM_PUBLISH=true`, then push a `v*` tag (or run `npm publish --access public`). Note: self-contained bundled-Python platform tarballs (`dist/legacy-modernization-agent-<os>-<arch>-0.1.0.tgz`, ~30 MB) are intended for GitHub Releases or offline distribution.
+
 ## Further reading
 
+- [Interactive Documentation &amp; Lifecycle Visualizer](https://sonooo.github.io/legacy-modernization-agent/)
 - [Contributor guide](AGENTS.md)
+- [Changelog](CHANGELOG.md)
+- [Roadmap (P0–P19)](docs/roadmap.md)
 - [Business questionnaire](docs/BUSINESS_QUESTIONNAIRE.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
+- [Oracle → PostgreSQL runbook](docs/oracle-postgres.md)
+- [Relational → MongoDB runbook](docs/relational-mongodb.md)
 - [End-to-end validation and release records](docs/end-to-end.md)

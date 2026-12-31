@@ -47,7 +47,8 @@ def sources(inventory):
 
 def engine_digest():
     repo = Path(__file__).resolve().parents[1]
-    paths = [repo / "scripts/run_lifecycle.py", repo / "package-lock.json"]
+    lock = repo / "engine-lock.json"
+    paths = [repo / "scripts/run_lifecycle.py", lock if lock.exists() else repo / "package-lock.json"]
     paths.extend(sorted((repo / "core").glob("*.cjs")))
     paths.extend(sorted((repo / "core/app_templates").glob("*")))
     for folder in ("agents", "core"):

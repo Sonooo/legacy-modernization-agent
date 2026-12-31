@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legacy Modernization Agent · Documentation &amp; Lifecycle</title>
+  <meta name="description" content="Local-first legacy modernization framework with human-in-the-loop approvals, COBOL/SQL/MERN analysis, incremental CDC across PostgreSQL/Oracle/MongoDB, and a verified release dashboard.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235848e6'/%3E%3Cpath d='M8 25V12l10 10 10-10v13M14 10l4 4 4-4' fill='none' stroke='%23fff' stroke-linejoin='round' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./site.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#5848e6"/>
+          <path d="M8 25V12l10 10 10-10v13M14 10l4 4 4-4" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="3"/>
+        </svg>
+        <span>Modernize</span>
+      </a>
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+        <a href="#lifecycle">Lifecycle</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Dashboard</a>
+        <a href="#getting-started">Get Started</a>
+        <a href="#databases">Databases &amp; Oracle CDC</a>
+        <a href="#cli">CLI</a>
+        <a href="https://github.com/Sonooo/legacy-modernization-agent" rel="noopener">GitHub</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">☾</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">P0–P19 Complete · Local-First · Human-in-the-Loop</span>
+          <h1>Modernize legacy code &amp; databases with proof, not guesswork.</h1>
+          <p class="lead">
+            Turn COBOL, procedural SQL, JavaScript, TypeScript, and MERN systems into documented plans,
+            enhanced NestJS/Next.js or FastAPI implementations, verified database migrations, and auditable
+            release reports—all locally on your machine.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#lifecycle">Explore Lifecycle</a>
+            <a class="btn btn-secondary" href="#getting-started">Step-by-Step Guide</a>
+            <a class="btn btn-secondary" href="https://github.com/Sonooo/legacy-modernization-agent" rel="noopener">View Repository</a>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pill"><b>9 Stages</b><span>HITL approval gate</span></div>
+            <div class="stat-pill"><b>4 Live DBs</b><span>PG · MySQL · MSSQL · Oracle</span></div>
+            <div class="stat-pill"><b>130 + 45</b><span>Python &amp; Node tests passing</span></div>
+            <div class="stat-pill"><b>0 Leaks</b><span>Local-first &amp; redacted</span></div>
+          </div>
+        </div>
+        <aside class="install-card" aria-label="Quick installation">
+          <div class="mini-tabs" role="tablist" aria-label="Install method">
+            <button class="mini-tab" role="tab" type="button" data-install="npm" aria-selected="true">npm CLI</button>
+            <button class="mini-tab" role="tab" type="button" data-install="pip" aria-selected="false">pip Dashboard</button>
+            <button class="mini-tab" role="tab" type="button" data-install="source" aria-selected="false">Source</button>
+          </div>
+          <div id="heroInstallBox"></div>
+          <p class="install-note" id="heroInstallNote"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="block" id="lifecycle">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Modernization Lifecycle</div>
+          <h2>From legacy discovery to verified cutover—with a mandatory approval gate.</h2>
+          <p>Click any stage below to inspect its exact command, generated artifacts, blocking checks, and exit code behavior. Every run is archived with SHA-256 hashes.</p>
+        </div>
+        <div class="lifecycle-toolbar">
+          <span class="badge info">Exit 0 = RELEASE · Exit 2 = PAUSED (Approval Gate) · Exit 1 = BLOCK</span>
+          <button id="playLifecycle" class="pill-btn" type="button">▶ Play walkthrough</button>
+        </div>
+        <div id="stageTrack" class="stage-track" role="tablist" aria-label="Lifecycle stages"></div>
+        <div id="stageDetail" class="stage-detail" role="tabpanel"></div>
+
+        <div class="svg-card">
+          <h3>Data Migration, Incremental CDC &amp; Cutover Loop (P12–P17)</h3>
+          <svg class="flow-svg" viewBox="0 0 980 155" role="img" aria-label="Data migration and cutover pipeline diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#5546d9"/>
+              </marker>
+            </defs>
+            <g font-family="system-ui, sans-serif" font-size="12.5" font-weight="650" text-anchor="middle">
+              <rect x="8" y="34" width="112" height="58" rx="12" fill="#ebe9ff" stroke="#5546d9"/>
+              <text x="64" y="60" fill="#111b36">1. Discover</text>
+              <text x="64" y="77" fill="#54617d" font-size="10.5" font-weight="500">Read-only catalog</text>
+
+              <rect x="144" y="34" width="112" height="58" rx="12" fill="#ebe9ff" stroke="#5546d9"/>
+              <text x="200" y="60" fill="#111b36">2. Plan</text>
+              <text x="200" y="77" fill="#54617d" font-size="10.5" font-weight="500">Types &amp; load order</text>
+
+              <rect x="280" y="34" width="120" height="58" rx="12" fill="#ebe9ff" stroke="#5546d9"/>
+              <text x="340" y="60" fill="#111b36">3. Stage Load</text>
+              <text x="340" y="77" fill="#54617d" font-size="10.5" font-weight="500">SCN / Snapshot tx</text>
+
+              <rect x="424" y="34" width="124" height="58" rx="12" fill="#dff7ef" stroke="#0a8f6f"/>
+              <text x="486" y="60" fill="#111b36">4. CDC Sync</text>
+              <text x="486" y="77" fill="#54617d" font-size="10.5" font-weight="500">Dedup &amp; PK changes</text>
+
+              <rect x="572" y="34" width="120" height="58" rx="12" fill="#dff7ef" stroke="#0a8f6f"/>
+              <text x="632" y="60" fill="#111b36">5. Reconcile</text>
+              <text x="632" y="77" fill="#54617d" font-size="10.5" font-weight="500">Rows, keys, totals</text>
+
+              <rect x="716" y="34" width="118" height="58" rx="12" fill="#fff2d6" stroke="#b4690e"/>
+              <text x="775" y="60" fill="#111b36">6. Drill Gate</text>
+              <text x="775" y="77" fill="#54617d" font-size="10.5" font-weight="500">Shadow &amp; freeze</text>
+
+              <rect x="858" y="34" width="112" height="58" rx="12" fill="#0d1733" stroke="#5546d9"/>
+              <text x="914" y="60" fill="#ffffff">7. Cutover</text>
+              <text x="914" y="77" fill="#8af3db" font-size="10.5" font-weight="500">Reversible switch</text>
+            </g>
+            <g stroke="#5546d9" stroke-width="2" fill="none" marker-end="url(#arrow)">
+              <line x1="120" y1="63" x2="142" y2="63"/>
+              <line x1="256" y1="63" x2="278" y2="63"/>
+              <line x1="400" y1="63" x2="422" y2="63"/>
+              <line x1="548" y1="63" x2="570" y2="63"/>
+              <line x1="692" y1="63" x2="714" y2="63"/>
+              <line x1="834" y1="63" x2="856" y2="63"/>
+            </g>
+            <path d="M 914 92 L 914 128 L 486 128 L 486 94" stroke="#b4690e" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#arrow)"/>
+            <text x="700" y="144" font-family="system-ui, sans-serif" font-size="11.5" fill="#b4690e" text-anchor="middle" font-weight="600">
+              Post-write rollback: freeze → reconcile reverse changes → restore source traffic
+            </text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Capabilities (P0–P19)</div>
+          <h2>Everything needed for safe, auditable modernization.</h2>
+          <p>Filter by capability area to see what ships in the framework today.</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter features">
+          <button class="pill-btn" type="button" data-filter="all" aria-pressed="true">All features</button>
+          <button class="pill-btn" type="button" data-filter="analysis" aria-pressed="false">Analysis &amp; Generation</button>
+          <button class="pill-btn" type="button" data-filter="data" aria-pressed="false">Data &amp; CDC</button>
+          <button class="pill-btn" type="button" data-filter="ui" aria-pressed="false">Review &amp; Dashboard</button>
+          <button class="pill-btn" type="button" data-filter="ops" aria-pressed="false">Cutover &amp; Governance</button>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card" data-cat="analysis">
+            <div class="feature-top"><h3>Static AST &amp; Rule Extraction</h3><span class="badge info">P0–P6</span></div>
+            <p>Parses COBOL, procedural SQL, JavaScript, TypeScript, JSX, and MERN projects via stdin without executing legacy code.</p>
+            <ul><li>Deterministic rule IDs &amp; file/line provenance</li><li>Express route + React API call graphs</li><li>Preserves prior reviewed decisions</li></ul>
+          </article>
+          <article class="feature-card" data-cat="analysis">
+            <div class="feature-top"><h3>Services &amp; Full-Stack Apps</h3><span class="badge info">P7–P11</span></div>
+            <p>Generates TypeScript (NestJS/Node) or Python (FastAPI) services, or creates/adopts NestJS + Next.js full-stack apps with improved UI/UX.</p>
+            <ul><li><code>application-ownership.json</code> protects manual edits</li><li>Conflicts land under <code>proposals/</code></li><li>Paired Playwright browser &amp; DB checks</li></ul>
+          </article>
+          <article class="feature-card" data-cat="data">
+            <div class="feature-top"><h3>Read-Only Discovery &amp; Planning</h3><span class="badge ok">P12</span></div>
+            <p>Inspects and profiles Oracle, PostgreSQL, and MongoDB with secret-safe env references, zero row persistence, and exact decimal mappings.</p>
+            <ul><li>Detects missing keys, cycles &amp; unsupported types</li><li>Bounded MongoDB embedding &amp; validators</li><li>Dry-run synthetic row transform previews</li></ul>
+          </article>
+          <article class="feature-card" data-cat="data">
+            <div class="feature-top"><h3>Transactional Staging &amp; Resume</h3><span class="badge ok">P13</span></div>
+            <p>Loads isolated staging schemas using Oracle Flashback <code>AS OF SCN</code> or PostgreSQL repeatable-read cursors with batch checkpoints.</p>
+            <ul><li>Atomic offsets &amp; full row-by-row verification</li><li>MongoDB replica-set bulk writes &amp; BSON checks</li><li>Safe RESTRICT rollback cleanup</li></ul>
+          </article>
+          <article class="feature-card" data-cat="data">
+            <div class="feature-top"><h3>Incremental CDC Sync</h3><span class="badge ok">P14</span></div>
+            <p>Applies committed transactions in order, deduplicates replayed streams, handles PK changes, and rebuilds embedded MongoDB parents.</p>
+            <ul><li>Live-verified PG17 <code>test_decoding</code> logical slot</li><li>Hardened Oracle LogMiner / GoldenGate / Flashback</li><li>Auto-pauses on drift, expiry, or mismatch</li></ul>
+          </article>
+          <article class="feature-card" data-cat="ui">
+            <div class="feature-top"><h3>Guided Business Review</h3><span class="badge info">P15</span></div>
+            <p>Side-by-side rule review with search/filter, reviewer attribution, conflict detection, and strict separation between review and approval.</p>
+            <ul><li>Tracks module, type, status &amp; open questions</li><li>Records exact plan SHA-256 fingerprint</li><li>Invalidates stale sign-off on changes</li></ul>
+          </article>
+          <article class="feature-card" data-cat="ui">
+            <div class="feature-top"><h3>Operations Dashboard</h3><span class="badge info">P16</span></div>
+            <p>Read-only workspace viewer by default. Enable <code>--enable-operations</code> for authenticated operator RBAC, CSRF protection, and SSE streams.</p>
+            <ul><li>Idempotent pause, resume &amp; retry locks</li><li>Failure filters &amp; redacted evidence export</li><li>Mobile-first, keyboard-accessible UI</li></ul>
+          </article>
+          <article class="feature-card" data-cat="ops">
+            <div class="feature-top"><h3>Cutover &amp; Recovery Drills</h3><span class="badge warn">P17</span></div>
+            <p>Enforces write-freeze checklists, backup checks, shadow traffic thresholds, and separate pre-write vs post-write rollback workflows.</p>
+            <ul><li>Reconciles reverse writes before restoring source</li><li>Records RTO, loss limits &amp; signed drills</li><li>Never treats staging cleanup as rollback</li></ul>
+          </article>
+          <article class="feature-card" data-cat="ops">
+            <div class="feature-top"><h3>Governance &amp; Adapter Ecosystem</h3><span class="badge warn">P18–P19</span></div>
+            <p>Ships HMAC-SHA256 signed manifests, SBOM generation, managed secret refs, offline upgrade/downgrade checks, and contract-tested adapters.</p>
+            <ul><li><code>env://</code>, <code>file://</code> &amp; <code>vault://</code> secret refs</li><li>MySQL 8.4 &amp; SQL Server 2022 adapters</li><li>Shared conformance fixtures in <code>tests/conformance/</code></li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="screenshots">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Real UI Screenshots</div>
+          <h2>Monitor every run from a zero-dependency local dashboard.</h2>
+          <p>Captured directly from the live <code>modernize_dashboard</code> server against a synthetic Order Validation workspace. Click any screenshot to enlarge.</p>
+        </div>
+        <div class="shot-viewer">
+          <div class="filter-row" role="tablist" aria-label="Dashboard screenshots">
+            <button class="pill-btn" role="tab" type="button" data-shot="overview" aria-selected="true">Overview</button>
+            <button class="pill-btn" role="tab" type="button" data-shot="migrations" aria-selected="false">Data Migrations</button>
+            <button class="pill-btn" role="tab" type="button" data-shot="review" aria-selected="false">Business Review</button>
+            <button class="pill-btn" role="tab" type="button" data-shot="mobile" aria-selected="false">Mobile (390px)</button>
+          </div>
+          <div class="shot-frame">
+            <img id="shotImg" src="./assets/dashboard-overview.png" alt="Modernize dashboard overview">
+          </div>
+          <p class="shot-caption" id="shotCaption"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="getting-started">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Step-by-Step Usage</div>
+          <h2>Pick your modernization track and run locally in minutes.</h2>
+          <p>Every workflow preserves existing files, isolates outputs per configuration, and requires explicit authorization before writing targets.</p>
+        </div>
+        <div class="filter-row" role="tablist" aria-label="Walkthrough tracks">
+          <button class="pill-btn" role="tab" type="button" data-guide="cobol" aria-selected="true">COBOL / SQL Demo</button>
+          <button class="pill-btn" role="tab" type="button" data-guide="mern" aria-selected="false">MERN Full-Stack</button>
+          <button class="pill-btn" role="tab" type="button" data-guide="data" aria-selected="false">Database &amp; CDC</button>
+          <button class="pill-btn" role="tab" type="button" data-guide="ops" aria-selected="false">Ops &amp; Governance</button>
+        </div>
+        <div id="guidePanel" class="panel" role="tabpanel"></div>
+      </div>
+    </section>
+
+    <section class="block" id="databases">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Database Verification &amp; Oracle CDC</div>
+          <h2>Tested live in Docker—and hardened for licensed Oracle ARCHIVELOG.</h2>
+          <p>Live disposable loopback containers verified discovery, exact numeric/Unicode/timezone preservation, CDC replay, and rollback behavior.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Engine</th><th>Version Tested</th><th>Verification Mode</th><th>Key Checks Passed</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PostgreSQL</strong></td>
+                <td>17 (<code>postgres:17-alpine</code>)</td>
+                <td><span class="badge ok">Live Docker + CDC</span></td>
+                <td>Discovery, snapshot cursor, staging, <code>wal_level=logical</code> + <code>test_decoding</code> INSERT/UPDATE/DELETE, schema filtering, PK-only <code>before</code>, replay dedup &amp; reconciliation.</td>
+              </tr>
+              <tr>
+                <td><strong>Oracle Database</strong></td>
+                <td>26ai Free (<code>23.26.4.0.0</code>)</td>
+                <td><span class="badge ok">Live Docker + Flashback</span></td>
+                <td>Discovery incl. sequence, <code>AS OF SCN</code> point-in-time isolation, UTC TZ, 22-digit <code>NUMBER</code>, Unicode, batch size 1 paging, verify, rollback &amp; preflight probe.</td>
+              </tr>
+              <tr>
+                <td><strong>MySQL</strong></td>
+                <td>8.4 (<code>mysql:8.4</code>)</td>
+                <td><span class="badge ok">Live Docker Adapter</span></td>
+                <td><code>INFORMATION_SCHEMA</code> catalog, <code>DECIMAL(26,6)</code>, <code>utf8mb4</code>, <code>TIMESTAMP(3)</code>, composite PK, FK cycle detection &amp; <code>ENUM</code> diagnostic.</td>
+              </tr>
+              <tr>
+                <td><strong>SQL Server</strong></td>
+                <td>2022 (<code>2022-latest</code>)</td>
+                <td><span class="badge ok">Live Docker Adapter</span></td>
+                <td>Catalog, <code>DECIMAL(26,6)</code>, <code>NVARCHAR</code>, <code>DATETIMEOFFSET(3)</code>, composite PK, FK cycle, <code>HIERARCHYID</code> diagnostic &amp; resumable verify.</td>
+              </tr>
+              <tr>
+                <td><strong>MongoDB</strong></td>
+                <td>7.0.14 Replica Set</td>
+                <td><span class="badge ok">Loopback ReplSet</span></td>
+                <td>Transactional bulk writes, embedded parent rebuild on move/re-key/delete, BSON precision, validators, orphan rejection &amp; idempotent replay.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:34px 0 8px;font-size:21px;letter-spacing:-0.4px">Oracle CDC Hardening Guide</h3>
+        <p style="margin:0 0 14px;color:var(--muted)">
+          Oracle Free defaults to <code>NOARCHIVELOG</code>, no supplemental logging, and <code>undo_retention=900</code>s.
+          <code>core/postgres-cdc.cjs</code> includes hardened version parsing, non-DBA capability probing, parameterized <code>V$LOGMNR_CONTENTS</code> SQL generation,
+          <code>CSF=1</code> continuation reassembly, <code>ROWID</code> stripping, rollback discard, DDL drift detection, and <code>ORA-*</code> error classification.
+        </p>
+        <div class="filter-row" role="tablist" aria-label="Oracle capture strategy">
+          <button class="pill-btn" role="tab" type="button" data-oracle="logminer" aria-selected="true">LogMiner</button>
+          <button class="pill-btn" role="tab" type="button" data-oracle="goldengate" aria-selected="false">GoldenGate</button>
+          <button class="pill-btn" role="tab" type="button" data-oracle="flashback_poll" aria-selected="false">Flashback Poll</button>
+        </div>
+        <div id="oraclePanel" class="panel" role="tabpanel"></div>
+
+        <div class="table-wrap" style="margin-top:18px">
+          <table>
+            <thead>
+              <tr><th>Oracle Error</th><th>Mapped Reason</th><th>Resnapshot?</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ORA-01555</code>, <code>ORA-01291</code>, <code>ORA-01292</code>, <code>ORA-01306</code></td><td><code>log_expired</code></td><td><span class="badge warn">Yes</span></td><td>Increase undo/archive log retention and run explicit resnapshot.</td></tr>
+              <tr><td><code>ORA-01466</code></td><td><code>schema_drift</code></td><td><span class="badge warn">Yes</span></td><td>Table DDL changed after snapshot SCN; replan and resnapshot.</td></tr>
+              <tr><td><code>ORA-01031</code>, <code>ORA-00942</code>, <code>ORA-06550</code></td><td><code>permission_denied</code></td><td><span class="badge">No</span></td><td>Grant <code>DBMS_FLASHBACK</code> / <code>LOGMINING</code> / <code>SELECT_CATALOG_ROLE</code>.</td></tr>
+              <tr><td><code>ORA-03113</code>, <code>ORA-03114</code>, <code>ORA-03135</code>, <code>ORA-12170</code></td><td><code>transient_disconnect</code></td><td><span class="badge ok">Retryable</span></td><td>Safe to retry from last committed checkpoint.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="cli">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Command Reference</div>
+          <h2>Search every CLI &amp; script command.</h2>
+          <p>Use <code>--project DIR</code> or <code>--config FILE</code> on any <code>modernize</code> command.</p>
+        </div>
+        <input id="cmdSearch" class="search-input" type="search" aria-label="Filter CLI commands" placeholder="Filter by command, category, or description…">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>Category</th><th>Purpose</th></tr></thead>
+            <tbody id="cmdBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="resources">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag">Runbooks &amp; Specs</div>
+          <h2>Deep-dive engineering documentation.</h2>
+          <p>Source markdown specifications and operational runbooks live in the GitHub repository.</p>
+        </div>
+        <div class="doc-grid">
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/README.md" rel="noopener">
+            <strong>README.md</strong><span>Lifecycle overview, install guides, service generation &amp; troubleshooting.</span>
+          </a>
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/roadmap.md" rel="noopener">
+            <strong>Roadmap (P0–P19)</strong><span>Completion checklist, live Docker test evidence &amp; remaining caveats.</span>
+          </a>
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/oracle-postgres.md" rel="noopener">
+            <strong>Oracle → PostgreSQL Runbook</strong><span>Flashback SCN staging, permissions, verification &amp; rollback.</span>
+          </a>
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/relational-mongodb.md" rel="noopener">
+            <strong>Relational → MongoDB Runbook</strong><span>Embedding strategies, transactional bulk writes &amp; BSON checks.</span>
+          </a>
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/migration-planning.md" rel="noopener">
+            <strong>Migration Planning</strong><span>Mapping overrides, validators, blocked plans &amp; row previews.</span>
+          </a>
+          <a class="doc-link" href="https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/end-to-end.md" rel="noopener">
+            <strong>End-to-End Assurance</strong><span>Paired API/browser tests, revision headers &amp; drill records.</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>Legacy Modernization AI Agent · MIT License · Local-first, zero-telemetry architecture.</span>
+      <span>
+        <a href="https://github.com/Sonooo/legacy-modernization-agent" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/Sonooo/legacy-modernization-agent/releases" rel="noopener">Releases</a> ·
+        <a href="https://github.com/Sonooo/legacy-modernization-agent/issues" rel="noopener">Issues</a>
+      </span>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button id="lightboxClose" type="button" aria-label="Close preview">×</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+</body>
+</html>

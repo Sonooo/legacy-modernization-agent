@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+outputs/
+legacy-source/
+modernized/
+dist/
+build/
+*.egg-info/
+CONTEXT.md
+HANDOFF.md
+ANTIGRAVITY-START.md
+*.bak
+.env

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legacy-modernization-dashboard"
+version = "0.1.0"
+description = "Local progress and operations dashboard for Legacy Modernization Agent workspaces"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Legacy Modernization Agent Contributors"}]
+keywords = ["modernization", "legacy", "dashboard", "migration", "cdc", "cobol", "sql"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Code Generators",
+  "Topic :: Database"
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://sonooo.github.io/legacy-modernization-agent/"
+Documentation = "https://sonooo.github.io/legacy-modernization-agent/"
+Repository = "https://github.com/Sonooo/legacy-modernization-agent"
+Issues = "https://github.com/Sonooo/legacy-modernization-agent/issues"
+Changelog = "https://github.com/Sonooo/legacy-modernization-agent/blob/main/CHANGELOG.md"
+
+[project.scripts]
+modernize-dashboard = "modernize_dashboard.server:main"
+
+[tool.setuptools]
+packages = ["modernize_dashboard"]
+
+[tool.setuptools.package-data]
+modernize_dashboard = ["index.html", "style.css", "app.js"]
