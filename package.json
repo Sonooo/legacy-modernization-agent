@@ -42,6 +42,7 @@
     "docs/oracle-postgres.md",
     "docs/relational-mongodb.md",
     "docs/roadmap.md",
+    "engine-lock.json",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
@@ -50,6 +51,8 @@
     "!**/*.pyo"
   ],
   "scripts": {
+    "prepack": "node -e \"require('node:fs').copyFileSync('package-lock.json','engine-lock.json')\"",
+    "postpack": "node -e \"require('node:fs').rmSync('engine-lock.json',{force:true})\"",
     "test": "node --test packaging/onboarding.test.cjs packaging/workspace.test.cjs packaging/database.test.cjs packaging/migration.test.cjs packaging/load.test.cjs packaging/mongo-load.test.cjs packaging/sync.test.cjs",
     "pack:cli": "node packaging/pack.cjs",
     "test:package": "node --test packaging/installed.test.cjs"

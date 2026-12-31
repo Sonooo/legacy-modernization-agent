@@ -31,8 +31,17 @@ const usage = 'modernize ' + pkg.version + '  |  Run from your project directory
   'Use --project DIR to select a workspace, or --config FILE for a custom profile.\n' +
   'Use modernize run --help for lifecycle flags. Exit 2 means approval pending on a valid run.';
 
+function findSystemPython() {
+  const candidates = [process.env.PYTHON, 'python3', 'python'].filter(Boolean);
+  for (const bin of candidates) {
+    const check = spawnSync(bin, ['-c', 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'], {stdio:'ignore'});
+    if (check.status === 0) return bin;
+  }
+  throw Error('Python 3.10+ is required for this command. Install Python or set PYTHON, or use the bundled platform tarball from GitHub Releases.');
+}
+
 function interpreter() {
-  if (!pkg.python) throw Error('Use the installed npm tarball for engine commands. Build with npm run pack:cli.');
+  if (!pkg.python) return findSystemPython();
   const sha = pkg.python.sha256;
   const base = path.join(os.homedir(), '.modernize', 'runtimes');
   const dest = path.join(base, sha);
@@ -102,7 +111,7 @@ async function main(argv) {
     const help = args.includes('--help') || args.includes('-h');
     const ws = help ? null : workspace.discover(args,project);
     const script = path.join(root,'modernize_dashboard','server.py');
-    const python = pkg.python ? interpreter() : (process.env.PYTHON || 'python');
+    const python = interpreter();
     const child = spawnSync(python,['-I',script,...args,...(ws ? ['--config',ws.file] : [])],{stdio:'inherit'});
     if (child.error) throw child.error;
     process.exitCode = child.status ?? 130;
@@ -142,7 +151,7 @@ async function main(argv) {
       if (actual !== version) throw Error('Unexpected version of ' + dep + '. Reinstall the CLI.');
       console.log(dep,actual);
     }
-    console.log('Bundled Python', python);
+    console.log(pkg.python ? 'Bundled Python' : 'System Python', python);
   }
   if (setup && args.includes('--browser')) {
     console.log('Installing Chromium in the Playwright browser cache...');
