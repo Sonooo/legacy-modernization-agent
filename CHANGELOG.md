@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.1.1] - 2027-01-01
+
+### Fixed
+- **PyPI & npm README screenshots and links:** Converted relative image paths (`docs/assets/*.png`) to absolute `https://raw.githubusercontent.com/Sonooo/legacy-modernization-agent/main/docs/assets/*.png` URLs and relative documentation/source links to absolute GitHub URLs so screenshots and links render properly on PyPI and npm.
+- Updated Quick Start with direct `npm install -g legacy-modernization-agent` and `pip install legacy-modernization-dashboard` commands and live registry badges.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

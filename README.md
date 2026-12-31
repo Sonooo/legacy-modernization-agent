@@ -1,10 +1,12 @@
 # Legacy Modernization AI Agent
 
 [![Documentation](https://img.shields.io/badge/Docs-GitHub%20Pages-5546d9)](https://sonooo.github.io/legacy-modernization-agent/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0a8f6f.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/legacy-modernization-dashboard)](https://pypi.org/project/legacy-modernization-dashboard/)
+[![npm](https://img.shields.io/npm/v/legacy-modernization-agent)](https://www.npmjs.com/package/legacy-modernization-agent)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0a8f6f.svg)](https://github.com/Sonooo/legacy-modernization-agent/blob/main/LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933.svg)](https://nodejs.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/Phases-P0--P19%20Complete-0a8f6f.svg)](docs/roadmap.md)
+[![Status](https://img.shields.io/badge/Phases-P0--P19%20Complete-0a8f6f.svg)](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/roadmap.md)
 
 Turn legacy source files and SQL scripts into a reviewable modernization plan, enhance UI/UX and architecture without changing business logic, migrate databases with incremental CDC, and verify every claim with archived SHA-256 evidence. The tool runs locally. A reviewer decides how to handle each rule, and a client approves the exact plan fingerprint before the build starts.
 
@@ -15,16 +17,20 @@ Turn legacy source files and SQL scripts into a reviewable modernization plan, e
 ## Quick start
 
 ```bash
-# Option A: Bundled npm CLI (includes CPython 3.13 + Node deps, no system Python needed)
-npm install -g --offline --ignore-scripts ./dist/legacy-modernization-agent-win32-x64-0.1.0.tgz
+# Option A: Install from npm (Node.js 24+ and Python 3.10+)
+npm install -g legacy-modernization-agent
 modernize doctor && mkdir order-demo && cd order-demo
 modernize init --example && modernize run
 
-# Option B: Standalone pip dashboard (Python 3.10+, zero dependencies)
-python -m pip install ./dist/legacy_modernization_dashboard-0.1.0-py3-none-any.whl
+# Option B: Standalone dashboard from PyPI (Python 3.10+, zero dependencies)
+pip install legacy-modernization-dashboard
 modernize-dashboard --project ./order-demo --port 8765 --no-open
 
-# Option C: From source checkout
+# Option C: Offline bundled-Python CLI from GitHub Releases
+# https://github.com/Sonooo/legacy-modernization-agent/releases/tag/v0.1.0
+npm install -g --offline --ignore-scripts ./legacy-modernization-agent-<os>-<arch>-0.1.0.tgz
+
+# Option D: From source checkout
 python -m venv .venv && .\.venv\Scripts\Activate.ps1
 python -m pip install pytest build && npm ci
 npm test && python -m pytest -q
@@ -46,11 +52,11 @@ npm test && python -m pytest -q
 
 ## Open the progress dashboard
 
-![Modernize dashboard overview](docs/assets/dashboard-overview.png)
+![Modernize dashboard overview](https://raw.githubusercontent.com/Sonooo/legacy-modernization-agent/main/docs/assets/dashboard-overview.png)
 
 | Data migrations | Business review |
 | :---: | :---: |
-| ![Data migrations tab](docs/assets/dashboard-migrations.png) | ![Business review tab](docs/assets/dashboard-review.png) |
+| ![Data migrations tab](https://raw.githubusercontent.com/Sonooo/legacy-modernization-agent/main/docs/assets/dashboard-migrations.png) | ![Business review tab](https://raw.githubusercontent.com/Sonooo/legacy-modernization-agent/main/docs/assets/dashboard-review.png) |
 
 Run either command from a configured workspace. Both packages serve the same read-only local interface. The npm CLI includes the modernization engine. The pip package is a standalone viewer for existing workspaces and requires Python 3.10+.
 
@@ -74,7 +80,7 @@ Choose one launcher. Run the migration CLI in another terminal. The visible dash
 - Database cards show batches, loaded records and reconciled tables or collections. New MongoDB runs show a progress bar once the expected root document count is available. PostgreSQL runs show committed counts without estimating a total.
 - The server reads status data locally without executing project code. Keep it on a trusted computer. The interface does not require login and does not expose file browsing or write controls.
 
-See the [next phases and implementation checklist](docs/roadmap.md).
+See the [next phases and implementation checklist](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/roadmap.md).
 
 ## Install the npm CLI
 
@@ -106,7 +112,7 @@ modernize run
 2. **Choose the source directory.** Press Enter to accept a default. Select a focused source tree, especially for mixed-language repositories. The wizard skips hidden files, dependency and common output directories during discovery. Review sensitive paths before running the lifecycle.
 3. **Confirm or correct the detected language.** COBOL and SQL use service generation. For JavaScript, TypeScript or MERN, select an existing NestJS and Next.js workspace with backend and frontend directories, or generate a local CRUD application. For generation supply a resource such as `Product` and fields such as `name:String,stock:Number`. Add further resources to the configuration before approval.
 4. **Review the output and fixture paths.** Supply a dedicated application directory outside the legacy source. Review the JSON preview and type `y` to save. Enter declines by default. Type `:quit` at any prompt to cancel.
-5. **Generate the plan.** Review the resulting rules and questions before approval. For application releases configure [paired test targets](docs/end-to-end.md).
+5. **Generate the plan.** Review the resulting rules and questions before approval. For application releases configure [paired test targets](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/end-to-end.md).
 
 Running `modernize` in an unconfigured interactive terminal also opens setup. Existing configurations are preserved. Use `modernize init --defaults` for a starter configuration without questions. Piped `init` retains this behavior unless you pass `--wizard`.
 
@@ -196,15 +202,15 @@ Use `--json` for automation. Apart from connection checks, successful operations
 
 ### Plan schema and data conversion
 
-Run `modernize data plan --report REPORT_ID --target postgres` with a saved report, or use `--source orders` for a fresh profile. Review the generated field mappings, relationships, load order and staging schema. See [Migration planning](docs/migration-planning.md) for mapping overrides, MongoDB validators, blocked plans and synthetic row previews.
+Run `modernize data plan --report REPORT_ID --target postgres` with a saved report, or use `--source orders` for a fresh profile. Review the generated field mappings, relationships, load order and staging schema. See [Migration planning](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/migration-planning.md) for mapping overrides, MongoDB validators, blocked plans and synthetic row previews.
 
 ### Rehearse an Oracle-to-PostgreSQL migration
 
-After reviewing a migration plan, use `modernize data migrate` to load a new staging schema. `modernize data resume` continues from transactional batch checkpoints. `modernize data verify` compares staged rows with the Oracle snapshot. `modernize data rollback` removes the run's staging objects. Read the [staging runbook](docs/oracle-postgres.md) for permissions, confirmation flags, unsupported data types and recovery limits before executing.
+After reviewing a migration plan, use `modernize data migrate` to load a new staging schema. `modernize data resume` continues from transactional batch checkpoints. `modernize data verify` compares staged rows with the Oracle snapshot. `modernize data rollback` removes the run's staging objects. Read the [staging runbook](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/oracle-postgres.md) for permissions, confirmation flags, unsupported data types and recovery limits before executing.
 
 ### Rehearse a migration into MongoDB
 
-Plan with `modernize data plan --source shop --target mongodb --mapping mapping.json`. Choose references or bounded embedded relationships. The loader supports PostgreSQL and Oracle sources, transactional MongoDB bulk writes, checkpoint recovery and BSON reconciliation. See the [MongoDB staging runbook](docs/relational-mongodb.md) for setup, mapping examples, commands and rollback limits.
+Plan with `modernize data plan --source shop --target mongodb --mapping mapping.json`. Choose references or bounded embedded relationships. The loader supports PostgreSQL and Oracle sources, transactional MongoDB bulk writes, checkpoint recovery and BSON reconciliation. See the [MongoDB staging runbook](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/relational-mongodb.md) for setup, mapping examples, commands and rollback limits.
 
 ### Build a distributable from source
 
@@ -302,10 +308,10 @@ The Python CLI coordinates the agents through files under `output.outputs_dir`. 
 
 | To inspect or extend | Start here |
 | --- | --- |
-| Stage order, exit codes and archived evidence | [Lifecycle CLI](scripts/run_lifecycle.py) and [run history](core/run_history.py) |
-| Language support and cross-file analysis | [Parsers](core/parser.py), [JavaScript AST](core/javascript_ast.cjs) and [workflows](core/workflows.py) |
-| Service and application generation | [Service adapters](core/generation.py), [application templates](core/fullstack.py) and [staged builds](core/application_build.py) |
-| Behavior and release checks | [Parity](agents/parity_agent.py), [paired execution](core/end_to_end.cjs), [coverage](agents/coverage_agent.py) and [application assurance](core/assurance.py) |
+| Stage order, exit codes and archived evidence | [Lifecycle CLI](https://github.com/Sonooo/legacy-modernization-agent/blob/main/scripts/run_lifecycle.py) and [run history](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/run_history.py) |
+| Language support and cross-file analysis | [Parsers](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/parser.py), [JavaScript AST](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/javascript_ast.cjs) and [workflows](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/workflows.py) |
+| Service and application generation | [Service adapters](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/generation.py), [application templates](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/fullstack.py) and [staged builds](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/application_build.py) |
+| Behavior and release checks | [Parity](https://github.com/Sonooo/legacy-modernization-agent/blob/main/agents/parity_agent.py), [paired execution](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/end_to_end.cjs), [coverage](https://github.com/Sonooo/legacy-modernization-agent/blob/main/agents/coverage_agent.py) and [application assurance](https://github.com/Sonooo/legacy-modernization-agent/blob/main/core/assurance.py) |
 
 ## Walkthrough from source to release report
 
@@ -324,7 +330,7 @@ On macOS or Linux, replace the activation line with `source .venv/bin/activate`.
 
 ### 2. Choose inputs and a baseline
 
-For the first run, use [the example configuration](project.config.json) unchanged. Compare [the COBOL decision](examples/ORDER-VALIDATION.cbl) with [the fixture cases](tests/fixtures/order_validation.json). The threshold is strictly greater than 10,000. A change to greater than or equal would break the middle case.
+For the first run, use [the example configuration](https://github.com/Sonooo/legacy-modernization-agent/blob/main/project.config.json) unchanged. Compare [the COBOL decision](https://github.com/Sonooo/legacy-modernization-agent/blob/main/examples/ORDER-VALIDATION.cbl) with [the fixture cases](https://github.com/Sonooo/legacy-modernization-agent/blob/main/tests/fixtures/order_validation.json). The threshold is strictly greater than 10,000. A change to greater than or equal would break the middle case.
 
 | Scenario | Order amount | Eligible | Final amount |
 | --- | ---: | :---: | ---: |
@@ -436,7 +442,7 @@ The audit reads the existing project and runs extraction in a temporary workspac
 
 - The inventory links literal Nest controller routes, guards, service calls, schemas, Next pages, in-page views and client requests to extracted capabilities. Static matches need runtime verification. Partial matches require review. Use `application.aliases` to record reviewed path changes, for example `{"PUT /api/order/:orderId/status:userId": "/api/order/:orderId/status/:userId"}`.
 - Run `python scripts/run_lifecycle.py --config project.config.mern.json` to review the design before approving changes. After approval the adoption build adds the typed request helper at `frontend/src/lib/modernization-api.ts`. Existing pages, controllers and client calls are left alone. Adoption does not automatically implement missing business workflows.
-- Review `modernization-manifest.json` in the selected build output. Configure `parity.end_to_end` before approval. Release requires tests for both projects, paired API and browser evidence, database checks for writes, and deployment and rollback records. See [the setup guide](docs/end-to-end.md).
+- Review `modernization-manifest.json` in the selected build output. Configure `parity.end_to_end` before approval. Release requires tests for both projects, paired API and browser evidence, database checks for writes, and deployment and rollback records. See [the setup guide](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/end-to-end.md).
 
 ### Generate a new local application
 
@@ -503,7 +509,7 @@ Add these top-level sections to the project configuration before approval. Repla
 ## Application release assurance
 
 Application mode requires paired local API, database, and browser evidence. See
-[End-to-end validation](docs/end-to-end.md) for the fixture format, isolated test
+[End-to-end validation](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/end-to-end.md) for the fixture format, isolated test
 targets, revision header, and deployment and rollback records. The domain fixture
 runner remains available for non-application projects.
 
@@ -562,11 +568,11 @@ Both packages include production metadata (`LICENSE`, `CHANGELOG.md`, repository
 ## Further reading
 
 - [Interactive Documentation &amp; Lifecycle Visualizer](https://sonooo.github.io/legacy-modernization-agent/)
-- [Contributor guide](AGENTS.md)
-- [Changelog](CHANGELOG.md)
-- [Roadmap (P0–P19)](docs/roadmap.md)
-- [Business questionnaire](docs/BUSINESS_QUESTIONNAIRE.md)
-- [Architecture notes](docs/ARCHITECTURE.md)
-- [Oracle → PostgreSQL runbook](docs/oracle-postgres.md)
-- [Relational → MongoDB runbook](docs/relational-mongodb.md)
-- [End-to-end validation and release records](docs/end-to-end.md)
+- [Contributor guide](https://github.com/Sonooo/legacy-modernization-agent/blob/main/AGENTS.md)
+- [Changelog](https://github.com/Sonooo/legacy-modernization-agent/blob/main/CHANGELOG.md)
+- [Roadmap (P0–P19)](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/roadmap.md)
+- [Business questionnaire](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/BUSINESS_QUESTIONNAIRE.md)
+- [Architecture notes](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/ARCHITECTURE.md)
+- [Oracle → PostgreSQL runbook](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/oracle-postgres.md)
+- [Relational → MongoDB runbook](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/relational-mongodb.md)
+- [End-to-end validation and release records](https://github.com/Sonooo/legacy-modernization-agent/blob/main/docs/end-to-end.md)

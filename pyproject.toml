@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "legacy-modernization-dashboard"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local progress and operations dashboard for Legacy Modernization Agent workspaces"
 readme = "README.md"
 license = "MIT"
